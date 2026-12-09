@@ -176,6 +176,10 @@
   .input:focus { border-color: var(--fg); }
   .input::placeholder { color: #5f5f5f; }
 
+  /* Scrollbars: thin and dark, to match the site */
+  * { scrollbar-width: thin; scrollbar-color: #2e2e2e transparent; }
+  *:hover { scrollbar-color: #4a4a4a transparent; }
+
   /* =========================================================
      ARCERO COMMS — the console
      ========================================================= */
@@ -188,8 +192,14 @@
     background: var(--bg);
     overflow: hidden;
     font-variant-numeric: tabular-nums;
+    display: flex; flex-direction: column;
+  }
+  .console.in {
+    max-width: 1120px;
+    height: clamp(520px, calc(100vh - 230px), 940px);
   }
   .con-bar {
+    flex: none;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 18px;
     border-bottom: 1px solid var(--line);
@@ -197,14 +207,17 @@
   }
   .con-title { display: flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; letter-spacing: .04em; }
   .con-title svg { height: 10px; width: auto; display: block; }
+  .con-right { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .con-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .3s; }
+  .con-status.err { color: var(--fg); }
+  .con-status.err::before { content: "error  "; font-weight: 600; }
   .con-link { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .con-link i { width: 7px; height: 7px; border: 1px solid var(--muted); }
   .con-link.on i { background: var(--fg); border-color: var(--fg); }
   .con-link.wait i { animation: blink 1s steps(1) infinite; background: var(--muted); }
 
-  .con-modes { display: flex; gap: 22px; padding: 16px 18px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .con-modes { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 16px 18px 0; border-bottom: 1px solid var(--line); }
   .con-modes button {
-    flex: none;
     padding: 0 0 10px; margin-bottom: -1px;
     border: 0; border-bottom: 2px solid transparent;
     background: none; color: var(--muted);
@@ -227,7 +240,7 @@
   .row:focus-within::before { color: var(--fg); }
   .lbl { font-size: 13px; color: var(--muted); white-space: nowrap; }
   .row:focus-within .lbl { color: var(--fg); }
-  .row input:not([type="color"]) {
+  .line-input {
     width: 100%; min-width: 0;
     padding: 8px 0;
     background: transparent;
@@ -238,8 +251,8 @@
     caret-shape: block;
     transition: border-color .15s;
   }
-  .row input:focus { border-bottom-color: var(--fg); }
-  .row input::placeholder { color: #444; }
+  .line-input:focus { border-bottom-color: var(--fg); }
+  .line-input::placeholder { color: #444; }
   .note { grid-column: 3 / -1; margin: -2px 0 6px; font-size: 12px; color: var(--muted); }
   .note:empty { display: none; }
   .note.bad { color: var(--fg); }
@@ -301,7 +314,7 @@
   }
   .run { padding: 11px 18px; }
   .run kbd { border-color: rgba(0,0,0,.25); color: inherit; background: transparent; }
-  .run.busy { pointer-events: none; opacity: .7; }
+  .busy { pointer-events: none; opacity: .6; }
   .link {
     padding: 0; border: 0; background: none;
     font-size: 13px; color: var(--muted);
@@ -309,12 +322,6 @@
     cursor: pointer;
   }
   .link:hover { color: var(--fg); text-decoration-color: var(--fg); }
-
-  /* Signed-in view */
-  .me { padding: 22px 18px 6px; }
-  .me .preview { margin: 0 0 8px; font-size: 17px; padding: 18px; }
-  .me .row { grid-template-columns: 14px 88px minmax(0, 1fr); }
-  .me-meta { margin: 6px 0 0 24px; font-size: 13px; color: var(--muted); }
 
   .log {
     list-style: none; margin: 0;
@@ -331,11 +338,150 @@
   .log .err span { color: var(--fg); }
   .log .err span::before { content: "error  "; font-weight: 600; }
 
+  /* ---------- Signed in: sidebar + channel ---------- */
+  .app { flex: 1; min-height: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+  .side {
+    min-height: 0;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--line);
+  }
+  .side-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 0; }
+  .side-label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 18px 0 6px; padding: 0 12px 0 18px;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5a5a5a;
+  }
+  .plus {
+    width: 22px; height: 22px; padding: 0;
+    display: grid; place-items: center;
+    border: 1px solid #3a3a3a; border-radius: 5px;
+    background: transparent; color: var(--fg);
+    font-size: 15px; line-height: 1;
+    cursor: pointer;
+  }
+  .plus:hover, .plus[aria-expanded="true"] { border-color: var(--fg); }
+  .plus[aria-expanded="true"] { background: var(--fg); color: var(--bg); }
+  .chan {
+    position: relative;
+    width: 100%;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px;
+    border: 0; background: transparent;
+    font-size: 14px; color: #bdbdbd; text-align: left;
+    cursor: pointer;
+  }
+  .chan:hover { background: #0b0b0b; color: var(--fg); }
+  .chan[aria-current="true"] { background: #111; color: var(--fg); }
+  .chan[aria-current="true"]::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--fg); }
+  .chan .pre { color: #555; width: 12px; flex: none; }
+  .chan .uname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chan .dot { margin-left: auto; width: 7px; height: 7px; background: var(--fg); flex: none; }
+  .dm-list { list-style: none; margin: 0; padding: 0; }
+  .side-empty { margin: 4px 18px; font-size: 12px; color: #5a5a5a; }
+  .dm-new { display: flex; align-items: center; gap: 6px; padding: 2px 18px 4px; }
+  .dm-new span { color: var(--muted); font-size: 14px; }
+  .dm-new .line-input { font-size: 14px; padding: 6px 0; }
+  .side-note { margin: 2px 18px 4px; font-size: 12px; color: var(--muted); }
+  .side-note:empty { display: none; }
+  .side-note.bad { color: var(--fg); }
+  .side-foot { flex: none; border-top: 1px solid var(--line); }
+  .me-btn {
+    width: 100%;
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 18px;
+    border: 0; background: transparent; text-align: left;
+    font-size: 14px; cursor: pointer;
+  }
+  .me-btn:hover { background: #0b0b0b; }
+  .me-btn .caret { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .tag {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1px solid #5a5a5a; border-radius: 4px;
+    font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 1.4;
+    color: var(--muted);
+  }
+  .me-panel { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .me-panel .swatches { padding: 0; gap: 4px; flex-wrap: nowrap; }
+  .me-panel .sw { width: 16px; height: 16px; border-radius: 4px; }
+  .me-email { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
+  .main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .main-head {
+    flex: none;
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .main-title { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .main-title .pre { color: #555; margin-right: 4px; }
+  .main-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .back { display: none; padding: 0 6px 0 0; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+  .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .empty-line { margin: 0; padding: 20px 24px; font-size: 13px; color: var(--muted); }
+
+  /* Global: composer + posts */
+  .composer { flex: none; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  .composer-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; }
+  .composer-row::before { content: ">"; color: #333; font-weight: 600; font-size: 14px; padding-top: 2px; }
+  .composer:focus-within .composer-row::before { color: var(--fg); }
+  .composer textarea {
+    width: 100%; min-height: 24px; max-height: 220px;
+    padding: 0; border: 0; background: transparent; resize: none; outline: none;
+    font-size: 15px; line-height: 1.55; caret-color: var(--fg);
+  }
+  .composer textarea::placeholder { color: #444; }
+  .composer-thumb { margin: 12px 0 0 24px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+  .composer-thumb img { height: 56px; max-width: 120px; object-fit: cover; border: 1px solid var(--line); border-radius: 6px; }
+  .composer-bar { display: flex; align-items: center; gap: 10px; margin: 12px 0 0 24px; }
+  .composer-bar .grow { flex: 1; font-size: 12px; color: #4a4a4a; }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .composer-bar .btn { padding: 8px 14px; font-size: 13px; }
+
+  .post { padding: 22px 24px; border-bottom: 1px solid var(--line); }
+  .post-head, .cmt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+  .post-head time, .cmt time { font-size: 12px; color: #5a5a5a; }
+  .post-head .x, .cmt .x { margin-left: auto; padding: 0; border: 0; background: none; font-size: 12px; color: #5a5a5a; cursor: pointer; }
+  .post-head .x:hover, .cmt .x:hover { color: var(--fg); }
+  .post-body { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #e6e6e6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .post-img { display: block; margin-top: 14px; max-width: 100%; max-height: 440px; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; }
+  .cmts { list-style: none; margin: 16px 0 0; padding: 0 0 0 16px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .cmt { font-size: 14px; }
+  .cmt-body { color: #cfcfcf; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .cmt-in { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: center; }
+  .cmt-in::before { content: ">"; color: #333; font-weight: 600; font-size: 13px; }
+  .cmt-in:focus-within::before { color: var(--fg); }
+  .cmt-in .line-input { font-size: 14px; padding: 6px 0; border-bottom-color: transparent; }
+  .cmt-in .line-input:focus { border-bottom-color: var(--fg); }
+
+  /* Direct messages */
+  .msgs { padding: 14px 24px; display: flex; flex-direction: column; gap: 2px; }
+  .msg { display: grid; grid-template-columns: 46px auto minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 3px 0; font-size: 14px; }
+  .msg time { font-size: 12px; color: #4a4a4a; }
+  .msg-body { color: #e6e6e6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .day { margin: 14px 0 6px; font-size: 11px; color: #4a4a4a; letter-spacing: .06em; text-transform: uppercase; }
+  .day:first-child { margin-top: 0; }
+  .say { flex: none; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 24px 14px; border-top: 1px solid var(--line); }
+  .say::before { content: ">"; color: #333; font-weight: 600; font-size: 14px; }
+  .say:focus-within::before { color: var(--fg); }
+  .say .btn { padding: 8px 14px; font-size: 13px; }
+
+  @media (max-width: 760px) {
+    .console.in { height: calc(100vh - 150px); min-height: 480px; }
+    .app { grid-template-columns: 1fr; }
+    .side { border-right: 0; }
+    .app.show-main .side, .app:not(.show-main) .main { display: none; }
+    .back { display: inline; }
+    .main-head, .composer, .post, .msgs, .say { padding-left: 16px; padding-right: 16px; }
+  }
   @media (max-width: 520px) {
     .workspace { padding: 20px 12px 32px; }
     .row { grid-template-columns: 12px 74px minmax(0, 1fr) 34px; column-gap: 8px; }
     .preview { margin-left: 20px; }
     .con-actions { padding-left: 38px; flex-wrap: wrap; }
+    .con-status { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .cur, .con-link.wait i { animation: none; }
@@ -525,72 +671,122 @@
   <div class="toolbar" id="toolbar"></div>
 
   <main class="workspace" id="workspace">
-    <section class="console" id="console" aria-label="Arcero Comms account">
+    <section class="console" id="console" aria-label="Arcero Comms">
       <div class="con-bar">
         <span class="con-title">
           <svg viewBox="0 0 1024 1280" aria-hidden="true"><rect width="1024" height="803" fill="currentColor"/><rect y="1024" width="1024" height="256" fill="currentColor"/></svg>
           COMMS
         </span>
-        <span class="con-link wait" id="con-link"><i></i><span id="link-text">linking</span></span>
+        <span class="con-right">
+          <span class="con-status" id="status" aria-live="polite"></span>
+          <span class="con-link wait" id="con-link"><i></i><span id="link-text">linking</span></span>
+        </span>
       </div>
 
-      <div class="con-modes" id="modes" role="tablist" aria-label="What do you want to do">
-        <button type="button" role="tab" data-mode="create" aria-selected="true">create</button>
-        <button type="button" role="tab" data-mode="login" aria-selected="false">log in</button>
-        <button type="button" role="tab" data-mode="forgot" aria-selected="false">forgot password</button>
+      <!-- ===== Signed out: create / log in / forgot ===== -->
+      <div id="auth-view">
+        <div class="con-modes" id="modes" role="tablist" aria-label="What do you want to do">
+          <button type="button" role="tab" data-mode="create" aria-selected="true">create</button>
+          <button type="button" role="tab" data-mode="login" aria-selected="false">log in</button>
+          <button type="button" role="tab" data-mode="forgot" aria-selected="false">forgot password</button>
+        </div>
+        <div id="form-view">
+          <div class="con-body">
+            <div class="row" data-for="create login forgot" id="row-email">
+              <label class="lbl" for="f-email">email</label>
+              <input class="line-input" id="f-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@company.com">
+              <span></span>
+              <span class="note" id="n-email"></span>
+            </div>
+            <div class="row" data-for="create" id="row-username">
+              <label class="lbl" for="f-username">username</label>
+              <input class="line-input" id="f-username" type="text" autocomplete="username" spellcheck="false" autocapitalize="off" maxlength="20" placeholder="3–20 letters, numbers or _">
+              <span></span>
+              <span class="note" id="n-username"></span>
+            </div>
+            <div class="row" data-for="create login recovery" id="row-password">
+              <label class="lbl" for="f-password" id="l-password">password</label>
+              <input class="line-input" id="f-password" type="password" autocomplete="new-password" placeholder="8 characters or more">
+              <button class="tiny" id="peek" type="button" aria-pressed="false">show</button>
+              <span class="note" id="n-password"></span>
+            </div>
+            <div class="row" data-for="create" id="row-colour">
+              <span class="lbl" id="l-colour">colour</span>
+              <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="l-colour"></div>
+            </div>
+            <div class="preview" data-for="create" id="preview" aria-label="How your name will look">
+              <span class="uname empty" id="pv-user">username</span><span class="pv-rest">@comms ~ $</span><span class="cur" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="con-actions">
+            <button class="btn btn-primary run" id="run" type="button"><span id="run-text">create account</span> <kbd>↵</kbd></button>
+            <button class="link" id="to-forgot" type="button">forgot password?</button>
+          </div>
+        </div>
+        <ol class="log" id="log" aria-live="polite" aria-label="Console output"></ol>
       </div>
 
-      <!-- Form: rows show or hide per mode -->
-      <div id="form-view">
-        <div class="con-body">
-          <div class="row" data-for="create login forgot" id="row-email">
-            <label class="lbl" for="f-email">email</label>
-            <input id="f-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@company.com">
-            <span></span>
-            <span class="note" id="n-email"></span>
+      <!-- ===== Signed in: sidebar + channel ===== -->
+      <div class="app" id="app-view" hidden>
+        <aside class="side" aria-label="Channels">
+          <div class="side-scroll">
+            <button class="chan" id="side-global" type="button" aria-current="true"><span class="pre">#</span>global</button>
+            <div class="side-label" id="side-direct">direct <button class="plus" id="dm-new" type="button" aria-label="Message someone" aria-expanded="false" title="Message someone">+</button></div>
+            <div class="dm-new" id="dm-new-row" hidden>
+              <span>@</span>
+              <input class="line-input" id="dm-new-input" type="text" spellcheck="false" autocapitalize="off" maxlength="20" placeholder="username, then Enter" aria-label="Username to message">
+            </div>
+            <p class="side-note" id="dm-new-note"></p>
+            <ul class="dm-list" id="dm-list"></ul>
+            <p class="side-empty" id="dm-empty">no messages yet. press + to start one.</p>
           </div>
-          <div class="row" data-for="create" id="row-username">
-            <label class="lbl" for="f-username">username</label>
-            <input id="f-username" type="text" autocomplete="username" spellcheck="false" autocapitalize="off" maxlength="20" placeholder="3–20 letters, numbers or _">
-            <span></span>
-            <span class="note" id="n-username"></span>
+          <div class="side-foot">
+            <button class="me-btn" id="me-btn" type="button" aria-expanded="false" aria-controls="me-panel">
+              <span class="uname" id="me-user"></span><span class="tag" id="me-admin" hidden>admin</span><span class="caret">▾</span>
+            </button>
+            <div class="me-panel" id="me-panel" hidden>
+              <p class="me-email" id="me-email"></p>
+              <div class="swatches" id="me-swatches" role="radiogroup" aria-label="Username colour"></div>
+              <div><button class="link" id="logout" type="button">log out</button></div>
+            </div>
           </div>
-          <div class="row" data-for="create login recovery" id="row-password">
-            <label class="lbl" for="f-password" id="l-password">password</label>
-            <input id="f-password" type="password" autocomplete="new-password" placeholder="8 characters or more">
-            <button class="tiny" id="peek" type="button" aria-pressed="false">show</button>
-            <span class="note" id="n-password"></span>
-          </div>
-          <div class="row" data-for="create" id="row-colour">
-            <span class="lbl" id="l-colour">colour</span>
-            <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="l-colour"></div>
-          </div>
-          <div class="preview" data-for="create" id="preview" aria-label="How your name will look">
-            <span class="uname empty" id="pv-user">username</span><span class="pv-rest">@comms ~ $</span><span class="cur" aria-hidden="true"></span>
-          </div>
-        </div>
-        <div class="con-actions">
-          <button class="btn btn-primary run" id="run" type="button"><span id="run-text">create account</span> <kbd>↵</kbd></button>
-          <button class="link" id="to-forgot" type="button">forgot password?</button>
-        </div>
-      </div>
+        </aside>
 
-      <!-- Signed in -->
-      <div id="me-view" hidden>
-        <div class="me">
-          <div class="preview" id="me-preview"><span class="uname" id="me-user"></span><span class="pv-rest">@comms ~ $</span><span class="cur" aria-hidden="true"></span></div>
-          <p class="me-meta" id="me-email"></p>
-          <div class="row">
-            <span class="lbl" id="l-me-colour">colour</span>
-            <div class="swatches" id="me-swatches" role="radiogroup" aria-labelledby="l-me-colour"></div>
+        <section class="main" id="main">
+          <div class="main-head">
+            <button class="back" id="back" type="button" aria-label="Back to channels">‹</button>
+            <span class="main-title" id="main-title"></span>
+            <span class="main-sub" id="main-sub"></span>
           </div>
-        </div>
-        <div class="con-actions">
-          <button class="btn" id="logout" type="button">log out</button>
-        </div>
-      </div>
 
-      <ol class="log" id="log" aria-live="polite" aria-label="Console output"></ol>
+          <div class="pane" id="global-pane">
+            <div class="composer" id="composer" hidden>
+              <div class="composer-row">
+                <textarea id="post-body" rows="1" maxlength="5000" placeholder="write a post for everyone" aria-label="New post"></textarea>
+              </div>
+              <div class="composer-thumb" id="post-thumb" hidden>
+                <img id="post-thumb-img" alt="">
+                <span id="post-thumb-name"></span>
+                <button class="link" id="post-thumb-x" type="button">remove</button>
+              </div>
+              <div class="composer-bar">
+                <label class="btn file-btn">image<input id="post-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+                <span class="grow">ctrl + enter to post</span>
+                <button class="btn btn-primary" id="post-send" type="button">post</button>
+              </div>
+            </div>
+            <div class="scroll" id="feed"></div>
+          </div>
+
+          <div class="pane" id="dm-pane" hidden>
+            <div class="scroll" id="msgs-scroll"><div class="msgs" id="msgs"></div></div>
+            <div class="say">
+              <input class="line-input" id="say-input" type="text" maxlength="2000" autocomplete="off" placeholder="message" aria-label="Message">
+              <button class="btn btn-primary" id="say-send" type="button">send</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </section>
   </main>
 
@@ -668,11 +864,9 @@
     product: "Arcero Comms",
   };
 
-  // ---- Supabase: paste your project's details here ----
+  // ---- Supabase ----
   // Supabase dashboard → Project Settings → API (Data API / API Keys)
-  //   url     — the Project URL, like https://abcdxyz.supabase.co
-  //   anonKey — the anon (public) key, or the newer publishable key (sb_publishable_…)
-  // Both are safe to put in a public page; row level security protects the data.
+  // Both values are safe in a public page; row level security protects the data.
   // Leave them empty and the page runs as an offline demo.
   // Linked to the EXODUS project (tables and functions are all named comms_…).
   const SUPABASE = {
@@ -680,7 +874,6 @@
     anonKey: "sb_publishable_bTyz1eVmpR2pxjevTPJ0aA_4zb_kzUn",
   };
 
-  // Username colours to pick from. The last swatch lets people pick any colour.
   const COLOURS = [
     { name: "White",  hex: "#FFFFFF" },
     { name: "Ice",    hex: "#7ED8FF" },
@@ -694,7 +887,7 @@
   ];
 
   const HELP = {
-    greeting: "Hi, I'm T1CK. This is where you get into {product}. Want a quick tour, or got a question?",
+    greeting: "Hi, I'm T1CK. Want a quick tour of {product}, or got a question?",
     faqIntro: "Here's what people ask most. Tap one to see the answer.",
     doneText: "That's everything. Press ? or click the help button if you need me again.",
 
@@ -705,12 +898,12 @@
         prepare() { App.setMode("create"); },
         steps: [
           { target: "#console", title: "The console", text: "{product} works like a terminal. Fill in each line, press Enter to move down, and the console prints what happened." },
-          { target: "#modes", title: "Pick what to do", text: "Create a new account, log in, or reset a password you forgot. Each one only asks for what it needs." },
+          { target: "#modes", title: "Pick what to do", text: "Create a new account, log in, or reset a password you forgot." },
           { target: "#row-email", title: "Your email", text: "Use an email you can open. We send a link there to confirm the account." },
           { target: "#row-username", title: "Your username", text: "3 to 20 characters: lowercase letters, numbers and _. I'll tell you straight away if someone already has it." },
           { target: "#row-password", title: "Password", text: "At least 8 characters. Hit show if you want to check what you typed." },
-          { target: "#row-colour", title: "Your colour", text: "This is the colour your username shows up in. Pick one, or use + to choose any colour you like." },
-          { target: "#preview", title: "How you'll look", text: "This is your name as everyone else will see it in {product}." },
+          { target: "#row-colour", title: "Your colour", text: "This is the colour your username shows up in. Pick one, or use + to choose any colour." },
+          { target: "#preview", title: "How you'll look", text: "This is your name as everyone else will see it." },
           { target: "#run", title: "Create it", text: "Press this, or Enter on the last line. Then open the email we send you to finish." },
           { target: "#log", title: "The log", text: "Everything the console does gets printed here, including anything that went wrong." },
         ],
@@ -724,19 +917,34 @@
           { target: "#form-view .con-body", title: "Just two lines", text: "Your email and password. That's it." },
           { target: '[data-mode="forgot"]', title: "Forgot your password?", text: "Click forgot password.", click: true },
           { target: "#row-email", title: "Get a reset link", text: "Type your email and we'll send a link. Open it on this page and the console asks for a new password." },
+        ],
+      },
+      {
+        name: "Inside Comms",
+        about: "Global posts, direct messages and your settings. Log in first.",
+        prepare() { App.openGlobal(); },
+        steps: [
+          { target: "#side-global", title: "Global", text: "Arcero news and updates live here. Only admins post, and everyone can comment under a post." },
+          { target: "#feed", title: "Posts", text: "Each post can have text and an image. Type under any post and press Enter to comment." },
+          { target: "#dm-new", title: "Message someone", text: "Click +, type their username and press Enter to open a direct chat." },
+          { target: "#dm-list", title: "Your chats", text: "Everyone you're talking to shows up here. A white dot means there's something new." },
+          { target: "#me-btn", title: "You", text: "Click your name to change your colour or log out." },
           { target: "#help-btn", title: "Me, any time", text: "Press ? or click this whenever you need me." },
         ],
       },
     ],
 
     faq: [
+      { q: "How do I message someone?", a: "Log in, click the + next to Direct, type their username and press Enter." },
+      { q: "What's global?", a: "The Arcero updates channel. Admins post news and new features there, and everyone can comment underneath." },
+      { q: "Can I post in global?", a: "Only admins can make posts. Anyone signed in can comment under them." },
       { q: "Do I need to confirm my email?", a: "Yes. After you create an account, open the link we email you, then log in. Check spam if it doesn't turn up in a minute or two." },
       { q: "What can my username be?", a: "3 to 20 characters: lowercase letters, numbers and underscores. Each username can only belong to one person." },
-      { q: "Can I change my colour later?", a: "Yes. Log in and pick a new colour. It saves straight away." },
+      { q: "Can I change my colour later?", a: "Yes. Click your name at the bottom of the sidebar and pick a new colour. It saves straight away." },
       { q: "Can I change my username?", a: "Not yet. Pick one you're happy to keep." },
       { q: "I forgot my password.", a: "Open forgot password, type your email and press send. Open the link we email you, and the console will ask for a new password." },
-      { q: "It says demo. What does that mean?", a: "The page isn't linked to a Supabase project yet, so nothing is really created and nothing leaves your browser." },
-      { q: "Is my password stored here?", a: "No. Supabase handles passwords and only ever keeps a scrambled version. This page never saves it." },
+      { q: "Who can read my direct messages?", a: "Only you and the person you're talking to." },
+      { q: "It says demo. What does that mean?", a: "The page couldn't reach the Arcero Comms server, so it's running a pretend version that lives only in your browser." },
     ],
   };
 
@@ -745,12 +953,14 @@
   document.getElementById("year").textContent = new Date().getFullYear();
 
   // =========================================================
-  // Arcero Comms — accounts
+  // Arcero Comms
   // =========================================================
   const App = (() => {
     const $ = (s) => document.querySelector(s);
+    const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const here = location.href.split("#")[0].split("?")[0];
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
     const linked = !!(SUPABASE.url && SUPABASE.anonKey);
     let sb = null;
@@ -759,25 +969,35 @@
     }
     const demo = !sb;
 
-    const state = { mode: "create", colour: COLOURS[0].hex, busy: false, recovering: /type=recovery/.test(location.hash), user: null };
+    const state = { mode: "create", colour: COLOURS[0].hex, busy: false, recovering: /type=recovery/.test(location.hash), user: null, me: null };
 
     const el = {
       email: $("#f-email"), username: $("#f-username"), password: $("#f-password"),
       nEmail: $("#n-email"), nUser: $("#n-username"), nPass: $("#n-password"),
       run: $("#run"), runText: $("#run-text"), log: $("#log"),
-      pvUser: $("#pv-user"), preview: $("#preview"),
-      form: $("#form-view"), me: $("#me-view"), modes: $("#modes"),
+      pvUser: $("#pv-user"), form: $("#form-view"), modes: $("#modes"),
+      authView: $("#auth-view"), appView: $("#app-view"), console: $("#console"),
     };
+
+    // ---------- Status line in the console bar ----------
+    let statusTimer = 0;
+    function status(text, err) {
+      const s = $("#status");
+      s.textContent = text; s.className = "con-status" + (err ? " err" : "");
+      s.style.opacity = 1;
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => (s.style.opacity = 0), err ? 6000 : 2500);
+    }
+    const fail = (e) => { console.error(e); status(String((e && e.message) || e).toLowerCase(), true); };
 
     // ---------- Console log: lines type out one after another ----------
     let queue = Promise.resolve();
     const stamp = () => new Date().toTimeString().slice(0, 8);
     function log(text, kind) {
       queue = queue.then(() => new Promise((done) => {
-        const li = document.createElement("li");
-        if (kind) li.className = kind;
-        const t = document.createElement("time"); t.textContent = stamp();
-        const s = document.createElement("span");
+        const li = make("li", kind);
+        const t = make("time", null, stamp());
+        const s = make("span");
         li.append(t, s);
         el.log.append(li);
         el.log.scrollTop = el.log.scrollHeight;
@@ -796,6 +1016,7 @@
     // ---------- Modes ----------
     const RUN = { create: "create account", login: "log in", forgot: "send reset link", recovery: "set new password" };
     function setMode(mode) {
+      if (state.me) return;
       state.mode = mode;
       el.modes.hidden = mode === "recovery";
       el.modes.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
@@ -813,10 +1034,9 @@
     );
     $("#to-forgot").addEventListener("click", () => { setMode("forgot"); el.email.focus(); });
 
-    const fields = () => [...document.querySelectorAll("#form-view .row:not([hidden]) input:not([type=color])")];
+    const fields = () => [...document.querySelectorAll("#form-view .row:not([hidden]) .line-input")];
     const firstField = () => fields()[0] || el.run;
 
-    // Enter moves down a line; Enter on the last line runs it.
     el.form.addEventListener("keydown", (e) => {
       if (e.key !== "Enter" || !e.target.matches("input")) return;
       e.preventDefault();
@@ -828,7 +1048,7 @@
     // ---------- Fields ----------
     const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const NAME = /^[a-z0-9_]{3,20}$/;
-    function note(n, text, bad) { n.textContent = text || ""; n.className = "note" + (bad ? " bad" : ""); }
+    function note(n, text, bad) { n.textContent = text || ""; n.className = n.className.replace(/\s*bad/, "") + (bad ? " bad" : ""); }
 
     $("#peek").addEventListener("click", (e) => {
       const show = el.password.type === "password";
@@ -850,14 +1070,15 @@
       note(el.nUser, "checking…");
       nameTimer = setTimeout(async () => {
         nameAsked = v;
-        const free = await nameFree(v);
+        const free = await DB.nameFree(v).catch(() => null);
         if (nameAsked !== el.username.value) return;
         if (free === null) note(el.nUser, "");
         else note(el.nUser, free ? "free" : "taken", !free);
       }, 350);
     }
+    const cleanName = (v) => v.toLowerCase().replace(/\s+/g, "_").replace(/^@/, "");
     el.username.addEventListener("input", () => {
-      const clean = el.username.value.toLowerCase().replace(/\s+/g, "_");
+      const clean = cleanName(el.username.value);
       if (clean !== el.username.value) el.username.value = clean;
       checkName();
     });
@@ -867,17 +1088,17 @@
       box.textContent = "";
       const pick = (hex) => { set(hex); paint(); };
       COLOURS.forEach((c) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "sw"; b.setAttribute("role", "radio");
+        const b = make("button", "sw");
+        b.type = "button"; b.setAttribute("role", "radio");
         b.style.setProperty("--c", c.hex);
         b.title = c.name; b.setAttribute("aria-label", c.name);
         b.dataset.hex = c.hex;
         b.addEventListener("click", () => pick(c.hex));
         box.append(b);
       });
-      const own = document.createElement("label");
-      own.className = "sw own"; own.title = "Any colour"; own.textContent = "+";
-      const inp = document.createElement("input");
+      const own = make("label", "sw own", "+");
+      own.title = "Any colour";
+      const inp = make("input");
       inp.type = "color"; inp.setAttribute("aria-label", "Pick any colour");
       inp.addEventListener("input", () => pick(inp.value.toUpperCase()));
       own.append(inp);
@@ -891,8 +1112,7 @@
         });
         own.classList.toggle("set", !matched);
         own.style.setProperty("--c", cur);
-        own.setAttribute("aria-checked", String(!matched));
-        if (!matched) own.style.boxShadow = "0 0 0 2px var(--bg), 0 0 0 3px var(--fg)"; else own.style.boxShadow = "";
+        own.style.boxShadow = matched ? "" : "0 0 0 2px var(--bg), 0 0 0 3px var(--fg)";
         inp.value = cur.toLowerCase();
       }
       paint();
@@ -900,27 +1120,131 @@
     }
     function setColour(hex) {
       state.colour = hex;
-      document.documentElement.style.setProperty("--uc", hex);
+      el.pvUser.style.setProperty("--uc", hex);
     }
     setColour(state.colour);
     swatches($("#swatches"), () => state.colour, setColour);
 
-    // ---------- Demo store (only used when no Supabase project is set) ----------
-    const DEMO_KEY = "arcero.comms.demo";
-    const demoDb = {
-      read() { try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || { users: {}, me: null }; } catch (e) { return { users: {}, me: null }; } },
-      write(d) { try { localStorage.setItem(DEMO_KEY, JSON.stringify(d)); } catch (e) {} },
+    // =========================================================
+    // Data: Supabase, or a pretend version in localStorage
+    // =========================================================
+    const q = async (p) => { const { data, error } = await p; if (error) throw error; return data; };
+    const PCOLS = "id, username, colour, is_admin";
+
+    const Live = {
+      async nameFree(name) { return !!(await q(sb.rpc("comms_username_available", { name }))); },
+      async profile(id) { return q(sb.from("comms_profiles").select(PCOLS).eq("id", id).maybeSingle()); },
+      async people(ids) { return q(sb.from("comms_profiles").select(PCOLS).in("id", ids)); },
+      async byName(name) { return q(sb.from("comms_profiles").select(PCOLS).eq("username", name).maybeSingle()); },
+      async setColour(hex) { await q(sb.from("comms_profiles").update({ colour: hex }).eq("id", state.me.id)); },
+      async dmIndex() { return q(sb.from("comms_dms").select("sender, recipient, created_at").order("created_at", { ascending: false }).limit(1000)); },
+      async dms(other) {
+        const me = state.me.id;
+        const rows = await q(sb.from("comms_dms").select("*")
+          .or(`and(sender.eq.${me},recipient.eq.${other}),and(sender.eq.${other},recipient.eq.${me})`)
+          .order("created_at", { ascending: false }).limit(300));
+        return rows.reverse();
+      },
+      async sendDm(recipient, body) { return q(sb.from("comms_dms").insert({ recipient, body }).select().single()); },
+      async posts() { return q(sb.from("comms_posts").select("*").order("created_at", { ascending: false }).limit(50)); },
+      async comments(ids) { return ids.length ? q(sb.from("comms_comments").select("*").in("post_id", ids).order("created_at", { ascending: true })) : []; },
+      async addPost(body, file) {
+        let image_url = null;
+        if (file) {
+          const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+          const path = state.me.id + "/" + Date.now() + "." + ext;
+          await q(sb.storage.from("comms-images").upload(path, file, { contentType: file.type }));
+          image_url = sb.storage.from("comms-images").getPublicUrl(path).data.publicUrl;
+        }
+        return q(sb.from("comms_posts").insert({ body, image_url }).select().single());
+      },
+      async delPost(id) { await q(sb.from("comms_posts").delete().eq("id", id)); },
+      async addComment(post_id, body) { return q(sb.from("comms_comments").insert({ post_id, body }).select().single()); },
+      async delComment(id) { await q(sb.from("comms_comments").delete().eq("id", id)); },
+      subscribe(h) {
+        const ch = sb.channel("comms-" + Math.random().toString(36).slice(2))
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "comms_dms" }, (p) => h.dm(p.new))
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "comms_posts" }, (p) => h.post(p.new))
+          .on("postgres_changes", { event: "DELETE", schema: "public", table: "comms_posts" }, (p) => h.postGone(p.old.id))
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "comms_comments" }, (p) => h.comment(p.new))
+          .on("postgres_changes", { event: "DELETE", schema: "public", table: "comms_comments" }, (p) => h.commentGone(p.old.id))
+          .subscribe();
+        return () => sb.removeChannel(ch);
+      },
     };
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    async function nameFree(name) {
-      if (demo) return !Object.values(demoDb.read().users).some((u) => u.username === name);
-      const { data, error } = await sb.rpc("comms_username_available", { name });
-      if (error) { console.warn(error); return null; }
-      return !!data;
-    }
+    const Demo = (() => {
+      const K = "arcero.comms.demo.v2";
+      const now = () => new Date().toISOString();
+      function seed() {
+        const d = { seq: 10, users: {}, dms: [], posts: [], comments: [], me: null };
+        d.users["demo-gabriel"] = { id: "demo-gabriel", email: "gabriel@demo.arcero", username: "gabriel", colour: "#7ED8FF", is_admin: true };
+        d.users["demo-t1ck"] = { id: "demo-t1ck", email: "t1ck@demo.arcero", username: "t1ck", colour: "#FFFFFF", is_admin: false };
+        d.posts.push({ id: 1, author: "demo-gabriel", body: "Welcome to Arcero Comms.\nThis is the global channel. New Arcero tools and updates get posted here first. Comment below and say hi.", image_url: null, created_at: now() });
+        d.comments.push({ id: 2, post_id: 1, author: "demo-t1ck", body: "first!", created_at: now() });
+        return d;
+      }
+      const read = () => { try { return JSON.parse(localStorage.getItem(K)) || seed(); } catch (e) { return seed(); } };
+      const write = (d) => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { throw new Error("demo storage is full"); } };
+      const pick = (u) => u && { id: u.id, username: u.username, colour: u.colour, is_admin: !!u.is_admin };
+      const mine = () => state.me.id;
+      return {
+        read, write,
+        async nameFree(name) { return !Object.values(read().users).some((u) => u.username === name); },
+        async signUp(email, username, colour) {
+          await wait(450);
+          const d = read();
+          if (Object.values(d.users).some((u) => u.email === email)) throw new Error("an account with that email already exists. try log in.");
+          if (Object.values(d.users).some((u) => u.username === username)) throw new Error("username " + username + " is taken. try another.");
+          const id = "demo-" + (d.seq++);
+          d.users[id] = { id, email, username, colour, is_admin: false };
+          write(d);
+        },
+        async logIn(email) {
+          await wait(350);
+          const d = read();
+          const u = Object.values(d.users).find((x) => x.email === email);
+          if (!u) throw new Error("wrong email or password.");
+          d.me = u.id; write(d);
+          return { id: u.id, email: u.email, demo: true };
+        },
+        logOut() { const d = read(); d.me = null; write(d); },
+        current() { const d = read(); const u = d.users[d.me]; return u ? { id: u.id, email: u.email, demo: true } : null; },
+        async profile(id) { return pick(read().users[id]); },
+        async people(ids) { const d = read(); return ids.map((i) => pick(d.users[i])).filter(Boolean); },
+        async byName(name) { return pick(Object.values(read().users).find((u) => u.username === name)); },
+        async setColour(hex) { const d = read(); d.users[mine()].colour = hex; write(d); },
+        async dmIndex() { return read().dms.filter((m) => m.sender === mine() || m.recipient === mine()).reverse(); },
+        async dms(other) { const me = mine(); return read().dms.filter((m) => (m.sender === me && m.recipient === other) || (m.sender === other && m.recipient === me)); },
+        async sendDm(recipient, body) {
+          const d = read(); const m = { id: d.seq++, sender: mine(), recipient, body, created_at: now() };
+          d.dms.push(m); write(d);
+          if (recipient === "demo-t1ck") setTimeout(() => {
+            const d2 = read(); const r = { id: d2.seq++, sender: "demo-t1ck", recipient: m.sender, body: "beep. (this is a demo, I'm not really here)", created_at: now() };
+            d2.dms.push(r); write(d2); hooks && hooks.dm(r);
+          }, 1200);
+          return m;
+        },
+        async posts() { return read().posts.slice().reverse(); },
+        async comments(ids) { return read().comments.filter((c) => ids.includes(c.post_id)); },
+        async addPost(body, file) {
+          let image_url = null;
+          if (file) image_url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+          const d = read(); const p = { id: d.seq++, author: mine(), body, image_url, created_at: now() };
+          d.posts.push(p); write(d); return p;
+        },
+        async delPost(id) { const d = read(); d.posts = d.posts.filter((p) => p.id !== id); d.comments = d.comments.filter((c) => c.post_id !== id); write(d); },
+        async addComment(post_id, body) { const d = read(); const c = { id: d.seq++, post_id, author: mine(), body, created_at: now() }; d.comments.push(c); write(d); return c; },
+        async delComment(id) { const d = read(); d.comments = d.comments.filter((c) => c.id !== id); write(d); },
+        subscribe(h) { hooks = h; return () => (hooks = null); },
+      };
+    })();
+    let hooks = null;
+    const DB = demo ? Demo : Live;
 
-    // ---------- Actions ----------
+    // =========================================================
+    // Sign up, log in, reset
+    // =========================================================
     function busy(on, text) {
       state.busy = on;
       el.run.classList.toggle("busy", on);
@@ -960,15 +1284,11 @@
     async function create(email, username, password) {
       busy(true, "creating…");
       log("create " + username + " <" + email + ">", "dim");
-      const free = await nameFree(username);
+      const free = await DB.nameFree(username).catch(() => null);
       if (free === false) { note(el.nUser, "taken", true); el.username.focus(); return log("username " + username + " is taken. try another.", "err"); }
 
       if (demo) {
-        await wait(500);
-        const d = demoDb.read();
-        if (d.users[email]) return log("an account with that email already exists. try log in.", "err");
-        d.users[email] = { username, colour: state.colour, email };
-        demoDb.write(d);
+        await Demo.signUp(email, username, state.colour);
         el.password.value = "";
         log("ok. account " + username + " made (demo, nothing sent).", "ok");
         return log("switch to log in to try it.", "dim");
@@ -979,7 +1299,7 @@
         options: { data: { app: "arcero-comms", username, colour: state.colour }, emailRedirectTo: here },
       });
       if (error) {
-        if (/database error/i.test(error.message)) { note(el.nUser, "taken", true); return log("couldn't save that username. it may have just been taken.", "err"); }
+        if (/database error|reserved/i.test(error.message)) { note(el.nUser, "taken", true); return log("couldn't use that username. try another.", "err"); }
         return log(error.message.toLowerCase(), "err");
       }
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
@@ -995,12 +1315,9 @@
       busy(true, "logging in…");
       log("log in " + email, "dim");
       if (demo) {
-        await wait(400);
-        const d = demoDb.read();
-        if (!d.users[email]) return log("wrong email or password.", "err");
-        d.me = email; demoDb.write(d);
+        const u = await Demo.logIn(email);
         el.password.value = "";
-        return signedIn({ email, demo: true });
+        return signedIn(u);
       }
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) {
@@ -1010,7 +1327,6 @@
         return log(m, "err");
       }
       el.password.value = "";
-      // signedIn runs from the auth listener
     }
 
     async function forgot(email) {
@@ -1034,54 +1350,363 @@
       signedIn(data.user);
     }
 
-    // ---------- Signed in ----------
-    let mePaint = null;
-    async function signedIn(user) {
-      state.user = user;
-      let profile = null;
-      if (user.demo) profile = demoDb.read().users[user.email];
-      else {
-        const { data, error } = await sb.from("comms_profiles").select("username, colour").eq("id", user.id).maybeSingle();
-        if (error) console.warn(error);
-        profile = data || { username: (user.user_metadata || {}).username || "user", colour: (user.user_metadata || {}).colour || "#FFFFFF" };
-      }
-      state.profile = profile;
-      setColour(profile.colour);
-      $("#me-user").textContent = profile.username;
-      $("#me-email").textContent = user.email;
-      if (!mePaint) mePaint = swatches($("#me-swatches"), () => state.profile.colour, saveColour);
-      else mePaint();
-      el.form.hidden = true; el.modes.hidden = true; el.me.hidden = false;
-      log("signed in as " + profile.username + ".", "ok");
+    // =========================================================
+    // Signed in
+    // =========================================================
+    const people = new Map();
+    const view = { chan: "global", other: null, partners: new Map(), unread: new Set(), posts: new Map(), comments: new Map(), dmIds: new Set(), lastDay: "", loadedPosts: false, unsub: null };
+
+    async function ensurePeople(ids) {
+      const miss = [...new Set(ids)].filter((id) => id && !people.has(id));
+      if (!miss.length) return;
+      (await DB.people(miss)).forEach((p) => people.set(p.id, p));
+    }
+    function nameTag(id, withAdmin) {
+      const p = people.get(id) || { username: "unknown", colour: "#8E8E8E" };
+      const frag = document.createDocumentFragment();
+      const s = make("span", "uname", p.username);
+      s.style.setProperty("--uc", p.colour);
+      s.dataset.uid = id;
+      frag.append(s);
+      if (withAdmin && p.is_admin) frag.append(make("span", "tag", "admin"));
+      return frag;
+    }
+    function repaintNames(id) {
+      const p = people.get(id); if (!p) return;
+      document.querySelectorAll('.uname[data-uid="' + id + '"]').forEach((s) => s.style.setProperty("--uc", p.colour));
     }
 
-    let colourTimer = 0;
-    function saveColour(hex) {
-      state.profile.colour = hex;
-      setColour(hex);
-      clearTimeout(colourTimer);
-      colourTimer = setTimeout(async () => {
-        if (state.user.demo) {
-          const d = demoDb.read(); if (d.users[state.user.email]) { d.users[state.user.email].colour = hex; demoDb.write(d); }
-          return log("colour set to " + hex + ".", "dim");
-        }
-        const { error } = await sb.from("comms_profiles").update({ colour: hex }).eq("id", state.user.id);
-        if (error) return log("couldn't save colour: " + error.message.toLowerCase(), "err");
-        log("colour set to " + hex + ".", "dim");
-      }, 400);
+    const pad = (n) => String(n).padStart(2, "0");
+    const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    const clock = (d) => pad(d.getHours()) + ":" + pad(d.getMinutes());
+    function dayName(d) {
+      const t = new Date(); const y = new Date(); y.setDate(t.getDate() - 1);
+      if (d.toDateString() === t.toDateString()) return "today";
+      if (d.toDateString() === y.toDateString()) return "yesterday";
+      return d.getDate() + " " + MONTHS[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? " " + d.getFullYear() : "");
+    }
+    const when = (iso) => { const d = new Date(iso); const day = dayName(d); return (day === "today" ? "" : day + " ") + clock(d); };
+
+    async function signedIn(user) {
+      if (state.me) return;
+      let me;
+      try { me = await DB.profile(user.id); } catch (e) { return log(String(e.message || e).toLowerCase(), "err"); }
+      if (!me) {
+        log("this account isn't set up for comms. create a comms account first.", "err");
+        if (!demo) await sb.auth.signOut();
+        return;
+      }
+      state.user = user; state.me = me;
+      people.set(me.id, me);
+      log("signed in as " + me.username + ".", "ok");
+
+      el.authView.hidden = true;
+      el.appView.hidden = false;
+      el.console.classList.add("in");
+      $("#me-user").textContent = me.username;
+      $("#me-user").dataset.uid = me.id;
+      $("#me-user").style.setProperty("--uc", me.colour);
+      $("#me-admin").hidden = !me.is_admin;
+      $("#me-email").textContent = user.email || "";
+      $("#composer").hidden = !me.is_admin;
+      swatches($("#me-swatches"), () => state.me.colour, saveColour);
+
+      view.unsub = DB.subscribe({ dm: onDm, post: onPost, postGone: onPostGone, comment: onComment, commentGone: onCommentGone });
+      try {
+        const idx = await DB.dmIndex();
+        idx.forEach((m) => {
+          const other = m.sender === me.id ? m.recipient : m.sender;
+          if (!view.partners.has(other)) view.partners.set(other, m.created_at);
+        });
+        await ensurePeople([...view.partners.keys()]);
+      } catch (e) { fail(e); }
+      renderPartners();
+      openGlobal();
     }
 
     function signedOut() {
-      state.user = null; state.profile = null;
-      el.me.hidden = true; el.form.hidden = false;
+      if (view.unsub) view.unsub();
+      Object.assign(view, { chan: "global", other: null, partners: new Map(), unread: new Set(), posts: new Map(), comments: new Map(), dmIds: new Set(), lastDay: "", loadedPosts: false, unsub: null });
+      people.clear();
+      state.user = null; state.me = null;
+      $("#feed").textContent = ""; $("#msgs").textContent = ""; $("#dm-list").textContent = "";
+      el.appView.hidden = true; el.authView.hidden = false;
+      el.console.classList.remove("in");
+      $("#me-panel").hidden = true; $("#me-btn").setAttribute("aria-expanded", "false");
       setMode("login");
     }
     $("#logout").addEventListener("click", async () => {
-      if (state.user && state.user.demo) { const d = demoDb.read(); d.me = null; demoDb.write(d); signedOut(); return log("signed out.", "dim"); }
+      if (demo) { Demo.logOut(); signedOut(); return log("signed out.", "dim"); }
       await sb.auth.signOut();
     });
 
-    // ---------- Boot ----------
+    // Me panel: colour + log out
+    $("#me-btn").addEventListener("click", () => {
+      const p = $("#me-panel"); p.hidden = !p.hidden;
+      $("#me-btn").setAttribute("aria-expanded", String(!p.hidden));
+    });
+    let colourTimer = 0;
+    function saveColour(hex) {
+      state.me.colour = hex;
+      people.set(state.me.id, state.me);
+      $("#me-user").style.setProperty("--uc", hex);
+      repaintNames(state.me.id);
+      clearTimeout(colourTimer);
+      colourTimer = setTimeout(() => DB.setColour(hex).then(() => status("colour set to " + hex.toLowerCase())).catch(fail), 400);
+    }
+
+    // ---------- Sidebar ----------
+    function renderPartners() {
+      const list = $("#dm-list");
+      list.textContent = "";
+      const order = [...view.partners.entries()].sort((a, b) => (a[1] < b[1] ? 1 : -1));
+      order.forEach(([id]) => {
+        const li = make("li");
+        const b = make("button", "chan");
+        b.type = "button"; b.dataset.uid = id;
+        b.append(make("span", "pre", "@"), nameTag(id));
+        if (view.unread.has(id)) b.append(make("span", "dot"));
+        if (view.chan === "dm" && view.other === id) b.setAttribute("aria-current", "true");
+        b.addEventListener("click", () => openDm(id));
+        li.append(b); list.append(li);
+      });
+      $("#dm-empty").hidden = order.length > 0;
+      $("#side-global").setAttribute("aria-current", String(view.chan === "global"));
+    }
+
+    const dmNewBtn = $("#dm-new"), dmNewRow = $("#dm-new-row"), dmNewInput = $("#dm-new-input"), dmNewNote = $("#dm-new-note");
+    function toggleNewDm(open) {
+      dmNewRow.hidden = !open; dmNewBtn.setAttribute("aria-expanded", String(open));
+      dmNewNote.textContent = ""; dmNewNote.className = "side-note";
+      if (open) { dmNewInput.value = ""; dmNewInput.focus(); }
+    }
+    dmNewBtn.addEventListener("click", () => toggleNewDm(dmNewRow.hidden));
+    dmNewInput.addEventListener("input", () => { const c = cleanName(dmNewInput.value); if (c !== dmNewInput.value) dmNewInput.value = c; });
+    dmNewInput.addEventListener("keydown", async (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); return toggleNewDm(false); }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const name = dmNewInput.value.trim();
+      if (!name) return;
+      if (name === state.me.username) { dmNewNote.textContent = "that's you."; dmNewNote.className = "side-note bad"; return; }
+      dmNewNote.textContent = "looking for @" + name + "…"; dmNewNote.className = "side-note";
+      try {
+        const p = await DB.byName(name);
+        if (!p) { dmNewNote.textContent = "no one called @" + name + "."; dmNewNote.className = "side-note bad"; return; }
+        people.set(p.id, p);
+        if (!view.partners.has(p.id)) view.partners.set(p.id, new Date().toISOString());
+        toggleNewDm(false);
+        openDm(p.id);
+      } catch (err) { fail(err); dmNewNote.textContent = ""; }
+    });
+
+    $("#side-global").addEventListener("click", () => openGlobal());
+    $("#back").addEventListener("click", () => el.appView.classList.remove("show-main"));
+
+    function setHead(pre, nameNode, sub) {
+      const t = $("#main-title");
+      t.textContent = "";
+      t.append(make("span", "pre", pre), nameNode);
+      $("#main-sub").textContent = sub;
+    }
+
+    // ---------- Global ----------
+    async function openGlobal() {
+      if (!state.me) return;
+      view.chan = "global"; view.other = null;
+      el.appView.classList.add("show-main");
+      $("#global-pane").hidden = false; $("#dm-pane").hidden = true;
+      setHead("#", document.createTextNode("global"), state.me.is_admin ? "you can post here. everyone can comment." : "arcero news and updates. comment under any post.");
+      renderPartners();
+      if (view.loadedPosts) return;
+      view.loadedPosts = true;
+      const feed = $("#feed");
+      feed.textContent = "";
+      feed.append(make("p", "empty-line", "loading posts…"));
+      try {
+        const posts = await DB.posts();
+        const comments = await DB.comments(posts.map((p) => p.id));
+        await ensurePeople(posts.map((p) => p.author).concat(comments.map((c) => c.author)));
+        feed.textContent = "";
+        if (!posts.length) feed.append(make("p", "empty-line", state.me.is_admin ? "no posts yet. write the first one above." : "no posts yet."));
+        posts.forEach((p) => feed.append(postEl(p)));
+        comments.forEach((c) => addCommentEl(c));
+      } catch (e) { view.loadedPosts = false; feed.textContent = ""; feed.append(make("p", "empty-line", "couldn't load posts.")); fail(e); }
+    }
+
+    function postEl(p) {
+      const a = make("article", "post");
+      a.dataset.id = p.id;
+      const head = make("div", "post-head");
+      head.append(nameTag(p.author, true), make("time", null, when(p.created_at)));
+      if (state.me.is_admin) {
+        const x = make("button", "x", "delete"); x.type = "button";
+        x.addEventListener("click", async () => {
+          if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "sure? click again"; setTimeout(() => { x.dataset.sure = ""; x.textContent = "delete"; }, 3000); return; }
+          try { await DB.delPost(p.id); onPostGone(p.id); status("post deleted"); } catch (e) { fail(e); }
+        });
+        head.append(x);
+      }
+      a.append(head);
+      if (p.body) a.append(make("p", "post-body", p.body));
+      if (p.image_url && /^(https:|data:image\/)/.test(p.image_url)) {
+        const img = make("img", "post-img"); img.src = p.image_url; img.alt = ""; img.loading = "lazy";
+        img.addEventListener("click", () => { if (/^https:/.test(p.image_url)) window.open(p.image_url, "_blank", "noopener"); });
+        a.append(img);
+      }
+      const list = make("ul", "cmts");
+      const inRow = make("li", "cmt-in");
+      const inp = make("input", "line-input");
+      inp.type = "text"; inp.maxLength = 1000; inp.placeholder = "comment"; inp.setAttribute("aria-label", "Comment on this post");
+      inp.addEventListener("keydown", async (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const body = inp.value.trim(); if (!body) return;
+        inp.disabled = true;
+        try { const c = await DB.addComment(p.id, body); inp.value = ""; addCommentEl(c); }
+        catch (err) { fail(err); }
+        finally { inp.disabled = false; inp.focus(); }
+      });
+      inRow.append(inp);
+      list.append(inRow);
+      a.append(list);
+      view.posts.set(p.id, a);
+      return a;
+    }
+
+    function addCommentEl(c) {
+      if (view.comments.has(c.id)) return;
+      const post = view.posts.get(c.post_id); if (!post) return;
+      const li = make("li", "cmt");
+      li.append(nameTag(c.author, true), make("span", "cmt-body", c.body), make("time", null, when(c.created_at)));
+      if (state.me.is_admin || c.author === state.me.id) {
+        const x = make("button", "x", "×"); x.type = "button"; x.title = "Delete comment"; x.setAttribute("aria-label", "Delete comment");
+        x.addEventListener("click", async () => { try { await DB.delComment(c.id); onCommentGone(c.id); } catch (e) { fail(e); } });
+        li.append(x);
+      }
+      const list = post.querySelector(".cmts");
+      list.insertBefore(li, list.lastElementChild);
+      view.comments.set(c.id, li);
+    }
+
+    async function onPost(p) {
+      if (!view.loadedPosts || view.posts.has(p.id)) return;
+      await ensurePeople([p.author]).catch(() => {});
+      const feed = $("#feed");
+      const empty = feed.querySelector(".empty-line"); if (empty) empty.remove();
+      feed.prepend(postEl(p));
+      if (view.chan !== "global") status("new post in global");
+    }
+    function onPostGone(id) {
+      const a = view.posts.get(id); if (a) a.remove();
+      view.posts.delete(id);
+    }
+    async function onComment(c) {
+      if (view.comments.has(c.id)) return;
+      await ensurePeople([c.author]).catch(() => {});
+      addCommentEl(c);
+    }
+    function onCommentGone(id) {
+      const li = view.comments.get(id); if (li) li.remove();
+      view.comments.delete(id);
+    }
+
+    // Composer (admins)
+    const postBody = $("#post-body"), postFile = $("#post-file"), postSend = $("#post-send");
+    let file = null, thumbUrl = "";
+    const grow = () => { postBody.style.height = "auto"; postBody.style.height = Math.min(220, postBody.scrollHeight) + "px"; };
+    postBody.addEventListener("input", grow);
+    postBody.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendPost(); } });
+    function setFile(f) {
+      if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+      file = f || null; thumbUrl = "";
+      $("#post-thumb").hidden = !file;
+      if (file) { thumbUrl = URL.createObjectURL(file); $("#post-thumb-img").src = thumbUrl; $("#post-thumb-name").textContent = file.name; }
+      postFile.value = "";
+    }
+    postFile.addEventListener("change", () => {
+      const f = postFile.files[0]; if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { postFile.value = ""; return status("images can be up to 5 MB", true); }
+      setFile(f);
+    });
+    $("#post-thumb-x").addEventListener("click", () => setFile(null));
+    postSend.addEventListener("click", sendPost);
+    async function sendPost() {
+      const body = postBody.value.trim();
+      if (!body && !file) return postBody.focus();
+      postSend.classList.add("busy"); postSend.textContent = file ? "uploading…" : "posting…";
+      try {
+        const p = await DB.addPost(body, file);
+        postBody.value = ""; grow(); setFile(null);
+        onPost(p);
+        status("posted");
+      } catch (e) { fail(e); }
+      finally { postSend.classList.remove("busy"); postSend.textContent = "post"; }
+    }
+
+    // ---------- Direct messages ----------
+    const msgs = $("#msgs"), msgsScroll = $("#msgs-scroll"), say = $("#say-input");
+    async function openDm(id) {
+      view.chan = "dm"; view.other = id;
+      view.unread.delete(id);
+      el.appView.classList.add("show-main");
+      $("#global-pane").hidden = true; $("#dm-pane").hidden = false;
+      setHead("@", nameTag(id), "direct message");
+      renderPartners();
+      msgs.textContent = ""; view.dmIds.clear(); view.lastDay = "";
+      msgs.append(make("p", "empty-line", "loading…"));
+      say.placeholder = "message @" + ((people.get(id) || {}).username || "");
+      say.focus();
+      try {
+        const rows = await DB.dms(id);
+        if (view.other !== id) return;
+        msgs.textContent = "";
+        if (!rows.length) msgs.append(make("p", "empty-line", "no messages yet. say hi."));
+        rows.forEach(addMsg);
+        msgsScroll.scrollTop = msgsScroll.scrollHeight;
+      } catch (e) { fail(e); }
+    }
+    function addMsg(m) {
+      if (view.dmIds.has(m.id)) return;
+      view.dmIds.add(m.id);
+      const empty = msgs.querySelector(".empty-line"); if (empty) empty.remove();
+      const d = new Date(m.created_at), day = dayName(d);
+      if (day !== view.lastDay) { msgs.append(make("div", "day", "— " + day + " —")); view.lastDay = day; }
+      const row = make("div", "msg");
+      row.append(make("time", null, clock(d)), nameTag(m.sender), make("span", "msg-body", m.body));
+      const stick = msgsScroll.scrollHeight - msgsScroll.scrollTop - msgsScroll.clientHeight < 60;
+      msgs.append(row);
+      if (stick || m.sender === state.me.id) msgsScroll.scrollTop = msgsScroll.scrollHeight;
+    }
+    async function sendMsg() {
+      const body = say.value.trim();
+      if (!body || !view.other) return;
+      say.value = "";
+      try {
+        const m = await DB.sendDm(view.other, body);
+        addMsg(m);
+        view.partners.set(view.other, m.created_at);
+        renderPartners();
+      } catch (e) { say.value = body; fail(e); }
+    }
+    say.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMsg(); } });
+    $("#say-send").addEventListener("click", sendMsg);
+
+    async function onDm(m) {
+      if (!state.me) return;
+      const me = state.me.id;
+      if (m.sender !== me && m.recipient !== me) return;
+      const other = m.sender === me ? m.recipient : m.sender;
+      await ensurePeople([other]).catch(() => {});
+      view.partners.set(other, m.created_at);
+      if (view.chan === "dm" && view.other === other) addMsg(m);
+      else if (m.sender !== me) { view.unread.add(other); status("new message from @" + ((people.get(other) || {}).username || "someone")); }
+      renderPartners();
+    }
+
+    // =========================================================
+    // Boot
+    // =========================================================
     function linkStatus(on, text) {
       const l = $("#con-link");
       l.classList.remove("wait");
@@ -1089,21 +1714,19 @@
       $("#link-text").textContent = text;
     }
 
-    async function boot() {
+    function boot() {
       setMode(state.recovering ? "recovery" : "create");
-      log("arcero comms 0.1", "dim");
+      log("arcero comms 0.2", "dim");
       if (demo) {
         linkStatus(false, "demo");
-        if (linked && !window.supabase) log("couldn't load supabase. check your connection. running as a demo.", "err");
+        if (linked && !window.supabase) log("couldn't reach supabase. running as a demo, nothing leaves this browser.", "err");
         else log("no supabase project linked. running as a demo, nothing leaves this browser.", "dim");
-        const d = demoDb.read();
-        if (d.me && d.users[d.me]) signedIn({ email: d.me, demo: true });
-        else log("ready.");
+        const u = Demo.current();
+        if (u) signedIn(u); else log("ready.");
         return;
       }
       log("linking " + SUPABASE.url.replace(/^https?:\/\//, "") + " …", "dim");
       sb.auth.onAuthStateChange((event, session) => {
-        // Supabase asks us not to await its calls inside this callback, so hand off.
         setTimeout(() => {
           if (event === "INITIAL_SESSION") {
             linkStatus(true, "linked");
@@ -1112,19 +1735,19 @@
             if (state.recovering) log("set a new password to finish.", "ok");
           } else if (event === "PASSWORD_RECOVERY") {
             state.recovering = true;
-            el.me.hidden = true; el.form.hidden = false;
+            if (state.me) signedOut();
             setMode("recovery"); el.password.focus();
           } else if (event === "SIGNED_IN") {
-            if (!state.recovering && !state.user) signedIn(session.user);
+            if (!state.recovering && !state.me) signedIn(session.user);
           } else if (event === "SIGNED_OUT") {
-            signedOut(); log("signed out.", "dim");
+            if (state.me) { signedOut(); log("signed out.", "dim"); }
           }
         }, 0);
       });
     }
     boot();
 
-    return { setMode };
+    return { setMode, openGlobal };
   })();
 
   // =========================================================
