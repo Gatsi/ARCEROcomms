@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcero</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201024%201280%27%3E%3Cstyle%3Erect%7Bfill%3A%23000%7D%40media%20%28prefers-color-scheme%3Adark%29%7Brect%7Bfill%3A%23fff%7D%7D%3C/style%3E%3Crect%20width%3D%271024%27%20height%3D%27803%27/%3E%3Crect%20y%3D%271024%27%20width%3D%271024%27%20height%3D%27256%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  /* =========================================================
+     ARCERO — base template
+     1. Change APP at the bottom.
+     2. Build the tool inside #workspace.
+     3. Fill in HELP (tutorial chapters + FAQ) for that tool.
+     ========================================================= */
+  :root {
+    --bg:     #000000;
+    --fg:     #f5f5f5;
+    --muted:  #8e8e8e;
+    --line:   #262626;
+    --surface:#0d0d0d;
+    --mark-faint: #1f1f1f;
+    --dim: rgba(0, 0, 0, .74);
+    --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --page-max: 1200px;
+    --gutter: 24px;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow-x: clip; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  ::selection { background: var(--fg); color: var(--bg); }
+  [hidden] { display: none !important; }
+
+  /* ---------- Header (copied from the Arcero site) ---------- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto 8px;
+    padding: 28px max(var(--gutter), env(safe-area-inset-left, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--bg);
+  }
+  header::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0;
+    left: 50%; width: 100vw; transform: translateX(-50%);
+    background: var(--bg);
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    height: 3px;
+    transform: translateX(-50%);
+    background: var(--fg);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .brand svg { height: 16px; width: auto; display: block; }
+  .brand span { text-box: trim-both cap alphabetic; }
+
+  .header-right { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .product {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .help-btn {
+    flex: none;
+    width: 32px; height: 32px;
+    margin-block: -8px;
+    padding: 0;
+    display: grid; place-items: center;
+    border: 1px solid #3a3a3a;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fg);
+    font-size: 15px; font-weight: 600; line-height: 1;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s, color .15s;
+  }
+  .help-btn:hover { border-color: var(--fg); }
+  .help-btn[aria-expanded="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .help-btn:focus-visible, .help button:focus-visible, .tour button:focus-visible, .nudge button:focus-visible {
+    outline: 2px solid var(--fg); outline-offset: 3px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px var(--gutter);
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .toolbar:empty { display: none; }
+
+  /* ---------- Workspace ---------- */
+  .workspace {
+    flex: 1;
+    position: relative;
+    display: flex;
+    background: var(--bg);
+    padding: 40px var(--gutter) 56px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 20px var(--gutter);
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- Reusable pieces ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 14px; font-weight: 500; line-height: 1;
+    cursor: pointer;
+    transition: border-color .2s, background-color .2s, opacity .2s;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn:disabled { opacity: .35; cursor: default; border-color: var(--line); }
+  .btn-primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn-primary:hover { opacity: .85; border-color: var(--fg); }
+  .input {
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input:focus { border-color: var(--fg); }
+  .input::placeholder { color: #5f5f5f; }
+
+  /* =========================================================
+     ARCERO COMMS — the console
+     ========================================================= */
+  .console {
+    margin: auto;
+    width: 100%;
+    max-width: 560px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+  .con-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; color: var(--muted);
+  }
+  .con-title { display: flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; letter-spacing: .04em; }
+  .con-title svg { height: 10px; width: auto; display: block; }
+  .con-link { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .con-link i { width: 7px; height: 7px; border: 1px solid var(--muted); }
+  .con-link.on i { background: var(--fg); border-color: var(--fg); }
+  .con-link.wait i { animation: blink 1s steps(1) infinite; background: var(--muted); }
+
+  .con-modes { display: flex; gap: 22px; padding: 16px 18px 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .con-modes button {
+    flex: none;
+    padding: 0 0 10px; margin-bottom: -1px;
+    border: 0; border-bottom: 2px solid transparent;
+    background: none; color: var(--muted);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+  }
+  .con-modes button::before { content: "/"; color: #4a4a4a; margin-right: 2px; }
+  .con-modes button:hover { color: var(--fg); }
+  .con-modes button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+
+  .con-body { padding: 14px 18px 4px; display: flex; flex-direction: column; }
+  .row {
+    display: grid;
+    grid-template-columns: 14px 88px minmax(0, 1fr) 36px;
+    align-items: center;
+    column-gap: 10px;
+    min-height: 46px;
+  }
+  .row::before { content: ">"; color: #333; font-size: 14px; font-weight: 600; }
+  .row:focus-within::before { color: var(--fg); }
+  .lbl { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .row:focus-within .lbl { color: var(--fg); }
+  .row input:not([type="color"]) {
+    width: 100%; min-width: 0;
+    padding: 8px 0;
+    background: transparent;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+    font-size: 15px;
+    outline: none;
+    caret-color: var(--fg);
+    caret-shape: block;
+    transition: border-color .15s;
+  }
+  .row input:focus { border-bottom-color: var(--fg); }
+  .row input::placeholder { color: #444; }
+  .note { grid-column: 3 / -1; margin: -2px 0 6px; font-size: 12px; color: var(--muted); }
+  .note:empty { display: none; }
+  .note.bad { color: var(--fg); }
+  .note.bad::before { content: "! "; font-weight: 600; }
+  .tiny {
+    padding: 4px 0; border: 0; background: none; text-align: right;
+    font-size: 12px; color: var(--muted); cursor: pointer;
+  }
+  .tiny:hover { color: var(--fg); }
+
+  .swatches { grid-column: 3 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+  .sw {
+    position: relative;
+    width: 22px; height: 22px; padding: 0;
+    border: 0; border-radius: 5px;
+    background: var(--c);
+    cursor: pointer;
+  }
+  .sw[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--fg); }
+  .sw:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+  .sw.own {
+    display: grid; place-items: center;
+    background: transparent;
+    border: 1px dashed #4a4a4a;
+    color: var(--muted); font-size: 14px; line-height: 1;
+    overflow: hidden;
+  }
+  .sw.own.set { border: 0; background: var(--c); color: transparent; }
+  .sw.own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+
+  .preview {
+    margin: 8px 0 6px 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 15px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .uname {
+    color: var(--uc, var(--fg));
+    font-weight: 600;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--uc, #fff) 45%, transparent);
+  }
+  .uname.empty { opacity: .45; }
+  .pv-rest { color: var(--muted); }
+  .cur {
+    display: inline-block;
+    width: .55em; height: 1.05em;
+    margin-left: 6px;
+    vertical-align: -.17em;
+    background: var(--fg);
+    animation: blink 1.06s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .con-actions {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px 18px 42px;
+  }
+  .run { padding: 11px 18px; }
+  .run kbd { border-color: rgba(0,0,0,.25); color: inherit; background: transparent; }
+  .run.busy { pointer-events: none; opacity: .7; }
+  .link {
+    padding: 0; border: 0; background: none;
+    font-size: 13px; color: var(--muted);
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #3a3a3a;
+    cursor: pointer;
+  }
+  .link:hover { color: var(--fg); text-decoration-color: var(--fg); }
+
+  /* Signed-in view */
+  .me { padding: 22px 18px 6px; }
+  .me .preview { margin: 0 0 8px; font-size: 17px; padding: 18px; }
+  .me .row { grid-template-columns: 14px 88px minmax(0, 1fr); }
+  .me-meta { margin: 6px 0 0 24px; font-size: 13px; color: var(--muted); }
+
+  .log {
+    list-style: none; margin: 0;
+    padding: 12px 18px 14px;
+    border-top: 1px solid var(--line);
+    min-height: 92px; max-height: 172px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 3px;
+    font-size: 13px;
+  }
+  .log li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; color: #bdbdbd; }
+  .log time { color: #4a4a4a; }
+  .log .ok span { color: var(--fg); }
+  .log .dim span { color: var(--muted); }
+  .log .err span { color: var(--fg); }
+  .log .err span::before { content: "error  "; font-weight: 600; }
+
+  @media (max-width: 520px) {
+    .workspace { padding: 20px 12px 32px; }
+    .row { grid-template-columns: 12px 74px minmax(0, 1fr) 34px; column-gap: 8px; }
+    .preview { margin-left: 20px; }
+    .con-actions { padding-left: 38px; flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cur, .con-link.wait i { animation: none; }
+  }
+
+  /* =========================================================
+     HELP: T1CK panel, FAQ and guided tour
+     ========================================================= */
+  .t1ck { display: block; image-rendering: pixelated; image-rendering: crisp-edges; flex: none; }
+  .ghost { color: transparent; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @keyframes snap-in { from { opacity: 0; transform: translateY(-6px); } }
+  .snap { animation: snap-in .15s steps(3); }
+
+  .icon-btn {
+    position: absolute; top: 12px; right: 12px;
+    width: 28px; height: 28px; padding: 0;
+    display: grid; place-items: center;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted);
+    cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--fg); background: #141414; }
+  .icon-btn svg { width: 12px; height: 12px; }
+
+  .help {
+    position: fixed; z-index: 50;
+    width: 380px; max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 110px);
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .7);
+    overflow: hidden;
+  }
+  .help-head { position: relative; display: flex; align-items: flex-end; gap: 14px; padding: 20px 20px 18px; }
+  .bubble {
+    position: relative;
+    flex: 1; min-width: 0;
+    margin: 0 28px 10px 0;
+    padding: 12px 14px;
+    min-height: calc(14px * 1.45 * 3 + 26px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 14px; line-height: 1.45;
+  }
+  .bubble::before {
+    content: ""; position: absolute; left: -6px; bottom: 16px;
+    width: 10px; height: 10px;
+    background: var(--bg);
+    border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    transform: rotate(45deg);
+  }
+  .bubble p { margin: 0; }
+  .help-tabs { display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .help-tabs button {
+    padding: 0 0 10px; margin-bottom: -1px;
+    border: 0; border-bottom: 3px solid transparent;
+    background: none; color: var(--muted);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+  }
+  .help-tabs button:hover { color: var(--fg); }
+  .help-tabs button[aria-selected="true"] { color: var(--fg); font-weight: 600; border-bottom-color: var(--fg); }
+  .help-body { flex: 1; overflow-y: auto; padding: 18px 20px 20px; }
+  .help-body section { display: flex; flex-direction: column; gap: 12px; }
+  .wide { width: 100%; padding-block: 12px; }
+  .chapters { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .chapter {
+    width: 100%;
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: transparent; text-align: left;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .chapter:hover { border-color: var(--muted); }
+  .chapter-n { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chapter-name { display: block; font-size: 14px; font-weight: 600; }
+  .chapter-meta { display: block; font-size: 12px; color: var(--muted); }
+  .chapter-done { font-size: 12px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .chapter-done svg { width: 12px; height: 12px; }
+  .faq-list { display: flex; flex-direction: column; }
+  .faq-list details { border-bottom: 1px solid var(--line); }
+  .faq-list summary {
+    list-style: none;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 14px 0;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+  }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary::after { content: "+"; flex: none; font-size: 18px; font-weight: 400; color: var(--muted); line-height: 1; }
+  .faq-list details[open] summary::after { content: "–"; }
+  .faq-list summary:hover::after { color: var(--fg); }
+  .faq-list details p { margin: -4px 0 14px; font-size: 14px; color: var(--muted); }
+  .faq-none { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+  .help-foot { padding: 12px 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  kbd {
+    display: inline-block; min-width: 20px;
+    padding: 1px 6px;
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px;
+    font: 500 12px/1.4 var(--font); color: var(--fg); text-align: center;
+  }
+
+  .nudge {
+    position: fixed; z-index: 45;
+    display: flex; align-items: flex-end; gap: 12px;
+    width: 300px; max-width: calc(100vw - 24px);
+    padding: 14px 40px 14px 14px;
+    background: var(--bg);
+    border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+  }
+  .nudge p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; }
+  .nudge .btn { padding: 7px 12px; font-size: 13px; }
+  .nudge .icon-btn { top: 8px; right: 8px; }
+
+  /* Guided tour. The overlay itself lets clicks through; only the blockers, hole and card catch them. */
+  .tour { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  .tour-block, .tour-hole { position: fixed; pointer-events: auto; }
+  .tour-card { pointer-events: auto; }
+  .tour-ring {
+    position: fixed;
+    border-radius: 10px;
+    box-shadow: 0 0 0 3px var(--fg), 0 0 0 100vmax var(--dim);
+    pointer-events: none;
+    transition: top .16s steps(4), left .16s steps(4), width .16s steps(4), height .16s steps(4);
+  }
+  .tour-ring.free { box-shadow: 0 0 0 100vmax var(--dim); }
+  /* "Click this" steps: glowing, pulsing ring */
+  .tour-ring.act { animation: act-pulse 1.2s steps(6) infinite; }
+  @keyframes act-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px var(--fg), 0 0 10px 3px rgba(255,255,255,.35), 0 0 0 100vmax var(--dim); }
+    50%      { box-shadow: 0 0 0 3px var(--fg), 0 0 22px 8px rgba(255,255,255,.6), 0 0 0 100vmax var(--dim); }
+  }
+  .tour.fresh .tour-ring { transition: none; }
+  .tour-card {
+    position: fixed;
+    width: 400px; max-width: calc(100vw - 24px);
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 20px 20px 18px;
+    background: var(--bg);
+    border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .7);
+  }
+  .tour-card .t1ck { align-self: flex-end; }
+  .tour-copy { flex: 1; min-width: 0; padding-right: 18px; }
+  .tour-meta { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .tour-title { margin: 0 0 6px; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
+  .tour-text { margin: 0; font-size: 14px; line-height: 1.5; color: #cfcfcf; }
+  .tour-hint { margin: 10px 0 0; font-size: 13px; font-weight: 500; }
+  .tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .tour-actions .skip {
+    margin-right: auto; padding: 0;
+    border: 0; background: none;
+    font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .tour-actions .skip:hover { color: var(--fg); }
+  .tour-actions .btn { padding: 8px 14px; font-size: 13px; }
+  @media (max-width: 520px) { .tour-card { padding: 16px; gap: 12px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .snap { animation: none; }
+    .tour-ring { transition: none; }
+    .tour-ring.act { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="#" aria-label="Arcero home">
+      <svg viewBox="0 0 1024 1280" aria-hidden="true">
+        <rect x="0" y="0" width="1024" height="803" fill="currentColor"></rect>
+        <rect x="0" y="1024" width="1024" height="256" fill="currentColor"></rect>
+      </svg>
+      <span>Arcero</span>
+    </a>
+    <div class="header-right">
+      <span class="product" id="product-name">Untitled Tool</span>
+      <button class="help-btn" id="help-btn" type="button" aria-label="Help" aria-expanded="false" aria-controls="help" title="Help (?)">?</button>
+    </div>
+  </header>
+
+  <div class="toolbar" id="toolbar"></div>
+
+  <main class="workspace" id="workspace">
+    <section class="console" id="console" aria-label="Arcero Comms account">
+      <div class="con-bar">
+        <span class="con-title">
+          <svg viewBox="0 0 1024 1280" aria-hidden="true"><rect width="1024" height="803" fill="currentColor"/><rect y="1024" width="1024" height="256" fill="currentColor"/></svg>
+          COMMS
+        </span>
+        <span class="con-link wait" id="con-link"><i></i><span id="link-text">linking</span></span>
+      </div>
+
+      <div class="con-modes" id="modes" role="tablist" aria-label="What do you want to do">
+        <button type="button" role="tab" data-mode="create" aria-selected="true">create</button>
+        <button type="button" role="tab" data-mode="login" aria-selected="false">log in</button>
+        <button type="button" role="tab" data-mode="forgot" aria-selected="false">forgot password</button>
+      </div>
+
+      <!-- Form: rows show or hide per mode -->
+      <div id="form-view">
+        <div class="con-body">
+          <div class="row" data-for="create login forgot" id="row-email">
+            <label class="lbl" for="f-email">email</label>
+            <input id="f-email" type="email" autocomplete="email" spellcheck="false" placeholder="you@company.com">
+            <span></span>
+            <span class="note" id="n-email"></span>
+          </div>
+          <div class="row" data-for="create" id="row-username">
+            <label class="lbl" for="f-username">username</label>
+            <input id="f-username" type="text" autocomplete="username" spellcheck="false" autocapitalize="off" maxlength="20" placeholder="3–20 letters, numbers or _">
+            <span></span>
+            <span class="note" id="n-username"></span>
+          </div>
+          <div class="row" data-for="create login recovery" id="row-password">
+            <label class="lbl" for="f-password" id="l-password">password</label>
+            <input id="f-password" type="password" autocomplete="new-password" placeholder="8 characters or more">
+            <button class="tiny" id="peek" type="button" aria-pressed="false">show</button>
+            <span class="note" id="n-password"></span>
+          </div>
+          <div class="row" data-for="create" id="row-colour">
+            <span class="lbl" id="l-colour">colour</span>
+            <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="l-colour"></div>
+          </div>
+          <div class="preview" data-for="create" id="preview" aria-label="How your name will look">
+            <span class="uname empty" id="pv-user">username</span><span class="pv-rest">@comms ~ $</span><span class="cur" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="con-actions">
+          <button class="btn btn-primary run" id="run" type="button"><span id="run-text">create account</span> <kbd>↵</kbd></button>
+          <button class="link" id="to-forgot" type="button">forgot password?</button>
+        </div>
+      </div>
+
+      <!-- Signed in -->
+      <div id="me-view" hidden>
+        <div class="me">
+          <div class="preview" id="me-preview"><span class="uname" id="me-user"></span><span class="pv-rest">@comms ~ $</span><span class="cur" aria-hidden="true"></span></div>
+          <p class="me-meta" id="me-email"></p>
+          <div class="row">
+            <span class="lbl" id="l-me-colour">colour</span>
+            <div class="swatches" id="me-swatches" role="radiogroup" aria-labelledby="l-me-colour"></div>
+          </div>
+        </div>
+        <div class="con-actions">
+          <button class="btn" id="logout" type="button">log out</button>
+        </div>
+      </div>
+
+      <ol class="log" id="log" aria-live="polite" aria-label="Console output"></ol>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> Arcero</footer>
+
+  <!-- ===== Help box (opened by the ? button) ===== -->
+  <div class="help" id="help" role="dialog" aria-labelledby="help-title" hidden>
+    <h2 class="sr-only" id="help-title">Help</h2>
+    <div class="help-head">
+      <canvas class="t1ck" id="help-t1ck" aria-hidden="true"></canvas>
+      <div class="bubble"><p id="help-say" aria-live="polite"></p></div>
+      <button class="icon-btn" id="help-close" type="button" aria-label="Close help">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="help-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="tour" aria-selected="true">Tutorial</button>
+      <button type="button" role="tab" data-tab="faq" aria-selected="false">FAQ</button>
+    </div>
+    <div class="help-body">
+      <section data-pane="tour" role="tabpanel">
+        <button class="btn btn-primary wide" id="tour-all" type="button">Start the full tour</button>
+        <ul class="chapters" id="chapters"></ul>
+      </section>
+      <section data-pane="faq" role="tabpanel" hidden>
+        <input class="input" id="faq-search" type="search" placeholder="Search questions" aria-label="Search questions">
+        <div class="faq-list" id="faq-list"></div>
+        <p class="faq-none" id="faq-none" hidden>Nothing matches that. Try the tutorial instead.</p>
+      </section>
+    </div>
+    <div class="help-foot">Press <kbd>?</kbd> any time to open or close help.</div>
+  </div>
+
+  <!-- ===== First-visit nudge ===== -->
+  <div class="nudge" id="nudge" hidden>
+    <canvas class="t1ck" id="nudge-t1ck" aria-hidden="true"></canvas>
+    <div>
+      <p>New here? I can show you around.</p>
+      <button class="btn btn-primary" id="nudge-go" type="button">Show me</button>
+    </div>
+    <button class="icon-btn" id="nudge-close" type="button" aria-label="Dismiss">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- ===== Guided tour overlay ===== -->
+  <div class="tour fresh" id="tour" hidden>
+    <div class="tour-block"></div><div class="tour-block"></div><div class="tour-block"></div><div class="tour-block"></div>
+    <div class="tour-hole" id="tour-hole"></div>
+    <div class="tour-ring" id="tour-ring"></div>
+    <div class="tour-card" id="tour-card" role="dialog" aria-labelledby="tour-title">
+      <canvas class="t1ck" id="tour-t1ck" aria-hidden="true"></canvas>
+      <div class="tour-copy">
+        <p class="tour-meta" id="tour-meta"></p>
+        <h3 class="tour-title" id="tour-title"></h3>
+        <p class="tour-text" id="tour-text" aria-live="polite"></p>
+        <p class="tour-hint" id="tour-hint" hidden>Click the highlighted button to carry on.</p>
+        <div class="tour-actions">
+          <button class="skip" id="tour-skip" type="button">Skip tour</button>
+          <button class="btn" id="tour-back" type="button">Back</button>
+          <button class="btn btn-primary" id="tour-next" type="button">Next</button>
+        </div>
+      </div>
+      <button class="icon-btn" id="tour-close" type="button" aria-label="End tour">
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+  // =========================================================
+  // Per-product config
+  // =========================================================
+  const APP = {
+    product: "Arcero Comms",
+  };
+
+  // ---- Supabase: paste your project's details here ----
+  // Supabase dashboard → Project Settings → API (Data API / API Keys)
+  //   url     — the Project URL, like https://abcdxyz.supabase.co
+  //   anonKey — the anon (public) key, or the newer publishable key (sb_publishable_…)
+  // Both are safe to put in a public page; row level security protects the data.
+  // Leave them empty and the page runs as an offline demo.
+  // Linked to the EXODUS project (tables and functions are all named comms_…).
+  const SUPABASE = {
+    url: "https://gxbxjqwymdljhyuxqhcb.supabase.co",
+    anonKey: "sb_publishable_bTyz1eVmpR2pxjevTPJ0aA_4zb_kzUn",
+  };
+
+  // Username colours to pick from. The last swatch lets people pick any colour.
+  const COLOURS = [
+    { name: "White",  hex: "#FFFFFF" },
+    { name: "Ice",    hex: "#7ED8FF" },
+    { name: "Mint",   hex: "#7CFFB2" },
+    { name: "Lime",   hex: "#D4FF5C" },
+    { name: "Amber",  hex: "#FFD166" },
+    { name: "Ember",  hex: "#FF8A5B" },
+    { name: "Signal", hex: "#FF5C7A" },
+    { name: "Pink",   hex: "#FF8AF0" },
+    { name: "Violet", hex: "#B79CFF" },
+  ];
+
+  const HELP = {
+    greeting: "Hi, I'm T1CK. This is where you get into {product}. Want a quick tour, or got a question?",
+    faqIntro: "Here's what people ask most. Tap one to see the answer.",
+    doneText: "That's everything. Press ? or click the help button if you need me again.",
+
+    tours: [
+      {
+        name: "Make an account",
+        about: "Email, username, password and your colour.",
+        prepare() { App.setMode("create"); },
+        steps: [
+          { target: "#console", title: "The console", text: "{product} works like a terminal. Fill in each line, press Enter to move down, and the console prints what happened." },
+          { target: "#modes", title: "Pick what to do", text: "Create a new account, log in, or reset a password you forgot. Each one only asks for what it needs." },
+          { target: "#row-email", title: "Your email", text: "Use an email you can open. We send a link there to confirm the account." },
+          { target: "#row-username", title: "Your username", text: "3 to 20 characters: lowercase letters, numbers and _. I'll tell you straight away if someone already has it." },
+          { target: "#row-password", title: "Password", text: "At least 8 characters. Hit show if you want to check what you typed." },
+          { target: "#row-colour", title: "Your colour", text: "This is the colour your username shows up in. Pick one, or use + to choose any colour you like." },
+          { target: "#preview", title: "How you'll look", text: "This is your name as everyone else will see it in {product}." },
+          { target: "#run", title: "Create it", text: "Press this, or Enter on the last line. Then open the email we send you to finish." },
+          { target: "#log", title: "The log", text: "Everything the console does gets printed here, including anything that went wrong." },
+        ],
+      },
+      {
+        name: "Log in and reset",
+        about: "Getting back in, and what to do if you forgot your password.",
+        prepare() { App.setMode("create"); },
+        steps: [
+          { target: '[data-mode="login"]', title: "Log in", text: "Click log in.", click: true },
+          { target: "#form-view .con-body", title: "Just two lines", text: "Your email and password. That's it." },
+          { target: '[data-mode="forgot"]', title: "Forgot your password?", text: "Click forgot password.", click: true },
+          { target: "#row-email", title: "Get a reset link", text: "Type your email and we'll send a link. Open it on this page and the console asks for a new password." },
+          { target: "#help-btn", title: "Me, any time", text: "Press ? or click this whenever you need me." },
+        ],
+      },
+    ],
+
+    faq: [
+      { q: "Do I need to confirm my email?", a: "Yes. After you create an account, open the link we email you, then log in. Check spam if it doesn't turn up in a minute or two." },
+      { q: "What can my username be?", a: "3 to 20 characters: lowercase letters, numbers and underscores. Each username can only belong to one person." },
+      { q: "Can I change my colour later?", a: "Yes. Log in and pick a new colour. It saves straight away." },
+      { q: "Can I change my username?", a: "Not yet. Pick one you're happy to keep." },
+      { q: "I forgot my password.", a: "Open forgot password, type your email and press send. Open the link we email you, and the console will ask for a new password." },
+      { q: "It says demo. What does that mean?", a: "The page isn't linked to a Supabase project yet, so nothing is really created and nothing leaves your browser." },
+      { q: "Is my password stored here?", a: "No. Supabase handles passwords and only ever keeps a scrambled version. This page never saves it." },
+    ],
+  };
+
+  document.title = `${APP.product} · Arcero`;
+  document.getElementById("product-name").textContent = APP.product;
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // =========================================================
+  // Arcero Comms — accounts
+  // =========================================================
+  const App = (() => {
+    const $ = (s) => document.querySelector(s);
+    const here = location.href.split("#")[0].split("?")[0];
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const linked = !!(SUPABASE.url && SUPABASE.anonKey);
+    let sb = null;
+    if (linked && window.supabase) {
+      try { sb = window.supabase.createClient(SUPABASE.url, SUPABASE.anonKey); } catch (e) { console.error(e); }
+    }
+    const demo = !sb;
+
+    const state = { mode: "create", colour: COLOURS[0].hex, busy: false, recovering: /type=recovery/.test(location.hash), user: null };
+
+    const el = {
+      email: $("#f-email"), username: $("#f-username"), password: $("#f-password"),
+      nEmail: $("#n-email"), nUser: $("#n-username"), nPass: $("#n-password"),
+      run: $("#run"), runText: $("#run-text"), log: $("#log"),
+      pvUser: $("#pv-user"), preview: $("#preview"),
+      form: $("#form-view"), me: $("#me-view"), modes: $("#modes"),
+    };
+
+    // ---------- Console log: lines type out one after another ----------
+    let queue = Promise.resolve();
+    const stamp = () => new Date().toTimeString().slice(0, 8);
+    function log(text, kind) {
+      queue = queue.then(() => new Promise((done) => {
+        const li = document.createElement("li");
+        if (kind) li.className = kind;
+        const t = document.createElement("time"); t.textContent = stamp();
+        const s = document.createElement("span");
+        li.append(t, s);
+        el.log.append(li);
+        el.log.scrollTop = el.log.scrollHeight;
+        if (reduce) { s.textContent = text; return done(); }
+        let i = 0;
+        const iv = setInterval(() => {
+          i = Math.min(text.length, i + 3);
+          s.textContent = text.slice(0, i);
+          el.log.scrollTop = el.log.scrollHeight;
+          if (i >= text.length) { clearInterval(iv); setTimeout(done, 60); }
+        }, 14);
+      }));
+      return queue;
+    }
+
+    // ---------- Modes ----------
+    const RUN = { create: "create account", login: "log in", forgot: "send reset link", recovery: "set new password" };
+    function setMode(mode) {
+      state.mode = mode;
+      el.modes.hidden = mode === "recovery";
+      el.modes.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
+      document.querySelectorAll("#form-view [data-for]").forEach((r) => (r.hidden = !r.dataset.for.split(" ").includes(mode)));
+      $("#l-password").textContent = mode === "recovery" ? "new password" : "password";
+      el.password.autocomplete = mode === "login" ? "current-password" : "new-password";
+      el.password.placeholder = mode === "login" ? "" : "8 characters or more";
+      $("#to-forgot").hidden = mode !== "login";
+      el.runText.textContent = RUN[mode];
+      [el.nEmail, el.nUser, el.nPass].forEach((n) => { n.textContent = ""; n.className = "note"; });
+      if (mode === "create") checkName();
+    }
+    el.modes.querySelectorAll("[data-mode]").forEach((b) =>
+      b.addEventListener("click", () => { setMode(b.dataset.mode); firstField().focus(); })
+    );
+    $("#to-forgot").addEventListener("click", () => { setMode("forgot"); el.email.focus(); });
+
+    const fields = () => [...document.querySelectorAll("#form-view .row:not([hidden]) input:not([type=color])")];
+    const firstField = () => fields()[0] || el.run;
+
+    // Enter moves down a line; Enter on the last line runs it.
+    el.form.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !e.target.matches("input")) return;
+      e.preventDefault();
+      const list = fields(), i = list.indexOf(e.target);
+      if (i > -1 && i < list.length - 1) list[i + 1].focus();
+      else run();
+    });
+
+    // ---------- Fields ----------
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const NAME = /^[a-z0-9_]{3,20}$/;
+    function note(n, text, bad) { n.textContent = text || ""; n.className = "note" + (bad ? " bad" : ""); }
+
+    $("#peek").addEventListener("click", (e) => {
+      const show = el.password.type === "password";
+      el.password.type = show ? "text" : "password";
+      e.currentTarget.textContent = show ? "hide" : "show";
+      e.currentTarget.setAttribute("aria-pressed", String(show));
+      el.password.focus();
+    });
+
+    let nameTimer = 0, nameAsked = "";
+    function checkName() {
+      const v = el.username.value;
+      el.pvUser.textContent = v || "username";
+      el.pvUser.classList.toggle("empty", !v);
+      clearTimeout(nameTimer);
+      if (!v) return note(el.nUser, "");
+      if (v.length < 3) return note(el.nUser, "at least 3 characters");
+      if (!NAME.test(v)) return note(el.nUser, "letters, numbers and _ only", true);
+      note(el.nUser, "checking…");
+      nameTimer = setTimeout(async () => {
+        nameAsked = v;
+        const free = await nameFree(v);
+        if (nameAsked !== el.username.value) return;
+        if (free === null) note(el.nUser, "");
+        else note(el.nUser, free ? "free" : "taken", !free);
+      }, 350);
+    }
+    el.username.addEventListener("input", () => {
+      const clean = el.username.value.toLowerCase().replace(/\s+/g, "_");
+      if (clean !== el.username.value) el.username.value = clean;
+      checkName();
+    });
+
+    // ---------- Colour swatches ----------
+    function swatches(box, get, set) {
+      box.textContent = "";
+      const pick = (hex) => { set(hex); paint(); };
+      COLOURS.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "sw"; b.setAttribute("role", "radio");
+        b.style.setProperty("--c", c.hex);
+        b.title = c.name; b.setAttribute("aria-label", c.name);
+        b.dataset.hex = c.hex;
+        b.addEventListener("click", () => pick(c.hex));
+        box.append(b);
+      });
+      const own = document.createElement("label");
+      own.className = "sw own"; own.title = "Any colour"; own.textContent = "+";
+      const inp = document.createElement("input");
+      inp.type = "color"; inp.setAttribute("aria-label", "Pick any colour");
+      inp.addEventListener("input", () => pick(inp.value.toUpperCase()));
+      own.append(inp);
+      box.append(own);
+      function paint() {
+        const cur = get().toUpperCase();
+        let matched = false;
+        box.querySelectorAll("button.sw").forEach((b) => {
+          const on = b.dataset.hex === cur; if (on) matched = true;
+          b.setAttribute("aria-checked", String(on));
+        });
+        own.classList.toggle("set", !matched);
+        own.style.setProperty("--c", cur);
+        own.setAttribute("aria-checked", String(!matched));
+        if (!matched) own.style.boxShadow = "0 0 0 2px var(--bg), 0 0 0 3px var(--fg)"; else own.style.boxShadow = "";
+        inp.value = cur.toLowerCase();
+      }
+      paint();
+      return paint;
+    }
+    function setColour(hex) {
+      state.colour = hex;
+      document.documentElement.style.setProperty("--uc", hex);
+    }
+    setColour(state.colour);
+    swatches($("#swatches"), () => state.colour, setColour);
+
+    // ---------- Demo store (only used when no Supabase project is set) ----------
+    const DEMO_KEY = "arcero.comms.demo";
+    const demoDb = {
+      read() { try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || { users: {}, me: null }; } catch (e) { return { users: {}, me: null }; } },
+      write(d) { try { localStorage.setItem(DEMO_KEY, JSON.stringify(d)); } catch (e) {} },
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function nameFree(name) {
+      if (demo) return !Object.values(demoDb.read().users).some((u) => u.username === name);
+      const { data, error } = await sb.rpc("comms_username_available", { name });
+      if (error) { console.warn(error); return null; }
+      return !!data;
+    }
+
+    // ---------- Actions ----------
+    function busy(on, text) {
+      state.busy = on;
+      el.run.classList.toggle("busy", on);
+      el.runText.textContent = on ? text : RUN[state.mode];
+    }
+
+    async function run() {
+      if (state.busy) return;
+      const mode = state.mode;
+      const email = el.email.value.trim().toLowerCase();
+      const name = el.username.value.trim();
+      const pass = el.password.value;
+      let bad = false;
+      if (mode !== "recovery") {
+        if (!EMAIL.test(email)) { note(el.nEmail, "that doesn't look like an email", true); bad = true; } else note(el.nEmail, "");
+      }
+      if (mode === "create" && !NAME.test(name)) { note(el.nUser, "3–20 lowercase letters, numbers or _", true); bad = true; }
+      if ((mode === "create" || mode === "recovery") && pass.length < 8) { note(el.nPass, "at least 8 characters", true); bad = true; }
+      if (mode === "login" && !pass) { note(el.nPass, "type your password", true); bad = true; }
+      else if (mode === "login") note(el.nPass, "");
+      if (bad) { const f = document.querySelector("#form-view .note.bad"); f && f.closest(".row").querySelector("input").focus(); return; }
+
+      try {
+        if (mode === "create") await create(email, name, pass);
+        else if (mode === "login") await login(email, pass);
+        else if (mode === "forgot") await forgot(email);
+        else if (mode === "recovery") await recover(pass);
+      } catch (e) {
+        console.error(e);
+        log(String(e.message || e).toLowerCase(), "err");
+      } finally {
+        busy(false);
+      }
+    }
+    el.run.addEventListener("click", run);
+
+    async function create(email, username, password) {
+      busy(true, "creating…");
+      log("create " + username + " <" + email + ">", "dim");
+      const free = await nameFree(username);
+      if (free === false) { note(el.nUser, "taken", true); el.username.focus(); return log("username " + username + " is taken. try another.", "err"); }
+
+      if (demo) {
+        await wait(500);
+        const d = demoDb.read();
+        if (d.users[email]) return log("an account with that email already exists. try log in.", "err");
+        d.users[email] = { username, colour: state.colour, email };
+        demoDb.write(d);
+        el.password.value = "";
+        log("ok. account " + username + " made (demo, nothing sent).", "ok");
+        return log("switch to log in to try it.", "dim");
+      }
+
+      const { data, error } = await sb.auth.signUp({
+        email, password,
+        options: { data: { app: "arcero-comms", username, colour: state.colour }, emailRedirectTo: here },
+      });
+      if (error) {
+        if (/database error/i.test(error.message)) { note(el.nUser, "taken", true); return log("couldn't save that username. it may have just been taken.", "err"); }
+        return log(error.message.toLowerCase(), "err");
+      }
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return log("an account with that email already exists. try log in.", "err");
+      }
+      el.password.value = "";
+      if (data.session) return log("ok. account made and you're signed in.", "ok");
+      log("ok. account " + username + " made.", "ok");
+      log("confirmation link sent to " + email + ". open it, then log in.");
+    }
+
+    async function login(email, password) {
+      busy(true, "logging in…");
+      log("log in " + email, "dim");
+      if (demo) {
+        await wait(400);
+        const d = demoDb.read();
+        if (!d.users[email]) return log("wrong email or password.", "err");
+        d.me = email; demoDb.write(d);
+        el.password.value = "";
+        return signedIn({ email, demo: true });
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        const m = error.message.toLowerCase();
+        if (m.includes("invalid login")) return log("wrong email or password.", "err");
+        if (m.includes("not confirmed")) return log("email not confirmed yet. open the link we sent you first.", "err");
+        return log(m, "err");
+      }
+      el.password.value = "";
+      // signedIn runs from the auth listener
+    }
+
+    async function forgot(email) {
+      busy(true, "sending…");
+      log("reset password for " + email, "dim");
+      if (demo) { await wait(400); return log("ok. reset link sent (demo, nothing sent).", "ok"); }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: here });
+      if (error) return log(error.message.toLowerCase(), "err");
+      log("ok. if that email has an account, a reset link is on its way.", "ok");
+    }
+
+    async function recover(password) {
+      busy(true, "saving…");
+      if (demo) { await wait(300); setMode("login"); return log("ok. password changed (demo).", "ok"); }
+      const { data, error } = await sb.auth.updateUser({ password });
+      if (error) return log(error.message.toLowerCase(), "err");
+      state.recovering = false;
+      history.replaceState(null, "", here);
+      el.password.value = "";
+      log("ok. password changed.", "ok");
+      signedIn(data.user);
+    }
+
+    // ---------- Signed in ----------
+    let mePaint = null;
+    async function signedIn(user) {
+      state.user = user;
+      let profile = null;
+      if (user.demo) profile = demoDb.read().users[user.email];
+      else {
+        const { data, error } = await sb.from("comms_profiles").select("username, colour").eq("id", user.id).maybeSingle();
+        if (error) console.warn(error);
+        profile = data || { username: (user.user_metadata || {}).username || "user", colour: (user.user_metadata || {}).colour || "#FFFFFF" };
+      }
+      state.profile = profile;
+      setColour(profile.colour);
+      $("#me-user").textContent = profile.username;
+      $("#me-email").textContent = user.email;
+      if (!mePaint) mePaint = swatches($("#me-swatches"), () => state.profile.colour, saveColour);
+      else mePaint();
+      el.form.hidden = true; el.modes.hidden = true; el.me.hidden = false;
+      log("signed in as " + profile.username + ".", "ok");
+    }
+
+    let colourTimer = 0;
+    function saveColour(hex) {
+      state.profile.colour = hex;
+      setColour(hex);
+      clearTimeout(colourTimer);
+      colourTimer = setTimeout(async () => {
+        if (state.user.demo) {
+          const d = demoDb.read(); if (d.users[state.user.email]) { d.users[state.user.email].colour = hex; demoDb.write(d); }
+          return log("colour set to " + hex + ".", "dim");
+        }
+        const { error } = await sb.from("comms_profiles").update({ colour: hex }).eq("id", state.user.id);
+        if (error) return log("couldn't save colour: " + error.message.toLowerCase(), "err");
+        log("colour set to " + hex + ".", "dim");
+      }, 400);
+    }
+
+    function signedOut() {
+      state.user = null; state.profile = null;
+      el.me.hidden = true; el.form.hidden = false;
+      setMode("login");
+    }
+    $("#logout").addEventListener("click", async () => {
+      if (state.user && state.user.demo) { const d = demoDb.read(); d.me = null; demoDb.write(d); signedOut(); return log("signed out.", "dim"); }
+      await sb.auth.signOut();
+    });
+
+    // ---------- Boot ----------
+    function linkStatus(on, text) {
+      const l = $("#con-link");
+      l.classList.remove("wait");
+      l.classList.toggle("on", on);
+      $("#link-text").textContent = text;
+    }
+
+    async function boot() {
+      setMode(state.recovering ? "recovery" : "create");
+      log("arcero comms 0.1", "dim");
+      if (demo) {
+        linkStatus(false, "demo");
+        if (linked && !window.supabase) log("couldn't load supabase. check your connection. running as a demo.", "err");
+        else log("no supabase project linked. running as a demo, nothing leaves this browser.", "dim");
+        const d = demoDb.read();
+        if (d.me && d.users[d.me]) signedIn({ email: d.me, demo: true });
+        else log("ready.");
+        return;
+      }
+      log("linking " + SUPABASE.url.replace(/^https?:\/\//, "") + " …", "dim");
+      sb.auth.onAuthStateChange((event, session) => {
+        // Supabase asks us not to await its calls inside this callback, so hand off.
+        setTimeout(() => {
+          if (event === "INITIAL_SESSION") {
+            linkStatus(true, "linked");
+            log("linked. ready.");
+            if (session && !state.recovering) signedIn(session.user);
+            if (state.recovering) log("set a new password to finish.", "ok");
+          } else if (event === "PASSWORD_RECOVERY") {
+            state.recovering = true;
+            el.me.hidden = true; el.form.hidden = false;
+            setMode("recovery"); el.password.focus();
+          } else if (event === "SIGNED_IN") {
+            if (!state.recovering && !state.user) signedIn(session.user);
+          } else if (event === "SIGNED_OUT") {
+            signedOut(); log("signed out.", "dim");
+          }
+        }, 0);
+      });
+    }
+    boot();
+
+    return { setMode };
+  })();
+
+  // =========================================================
+  // Help system. You shouldn't need to edit below here.
+  // =========================================================
+  (() => {
+    const $ = (s) => document.querySelector(s);
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fill = (s) => String(s || "").replace(/\{product\}/g, APP.product);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    };
+    const KEY = "arcero:" + APP.product + ":";
+
+    // ---------- T1CK: the same 1-bit sprite as the Arcero site ----------
+    const BODY = [
+      "..XX.....XX...", "..XX.....XX...", "XXXX...XXXX...", "XXXX...XXXX...",
+      "XXXXXXXXXXX...", "XXXXXXXXXXX...", "XXX..XX..XX...", "XXX..XX..XX...",
+      "XXXXXXXXXXXXXX", "XXXXXXXXXXXXXX", "XXX...........", "XXX...........",
+      "XXXXXXXXXXX...", "XXXXXXXXXXX...", "XXXXXXXXXXX...", "XXXXXXXXXXX...",
+    ];
+    const LEGS = ["..XX....XX....", "..XX....XX...."];
+    const SHUT = "XXXXXXXXXXX...";
+    const ART = {
+      CHECK: ["......X", ".....XX", "X...XX.", "XX.XX..", ".XXX...", "..X...."],
+      BANG:  [".XXXXX.", "X..X..X", "X..X..X", "X.....X", "X..X..X", ".XXXXX.", "..XX...", "..X...."],
+      ASK:   [".XXXXX.", "X.XX..X", "X...X.X", "X..X..X", "X.....X", "X..X..X", ".XXXXX.", "..XX...", "..X...."],
+    };
+    const CW = 16, CH = 34, crew = [];
+
+    function t1ck(canvas, scale) {
+      canvas.width = CW; canvas.height = CH;
+      canvas.style.width = CW * scale + "px";
+      canvas.style.height = CH * scale + "px";
+      const g = canvas.getContext("2d");
+      const me = {
+        talk: false, hop: 0, art: null, artT: 0, blink: 0, f: 0,
+        nextBlink: 8 + Math.floor(Math.random() * 20),
+        jump(art) { if (!reduce) me.hop = 4; if (art) { me.art = art; me.artT = 14; } draw(); },
+        draw,
+      };
+      function px(rows, x, y) {
+        for (let r = 0; r < rows.length; r++)
+          for (let c = 0; c < rows[r].length; c++)
+            if (rows[r][c] === "X") g.fillRect(x + c, y + r, 1, 1);
+      }
+      function draw() {
+        g.clearRect(0, 0, CW, CH);
+        g.fillStyle = "#fff";
+        const body = BODY.slice();
+        if (me.blink) body[6] = SHUT;
+        if (me.talk && me.f % 2) { body[10] = SHUT; body[11] = SHUT; }
+        const rows = body.concat(LEGS);
+        const bob = me.hop > 0 ? [0, 3, 5, 3][me.hop % 4] : 0;
+        const top = CH - rows.length - bob;
+        px(rows, 1, top);
+        if (me.art) px(ART[me.art], 3, top - ART[me.art].length - 2);
+      }
+      crew.push({ canvas, me });
+      draw();
+      return me;
+    }
+
+    if (!reduce) setInterval(() => {
+      for (const { canvas, me } of crew) {
+        if (!canvas.offsetParent) continue;
+        me.f++;
+        if (me.hop > 0) me.hop--;
+        if (me.artT > 0 && --me.artT === 0) me.art = null;
+        if (me.blink) me.blink = 0;
+        else if (--me.nextBlink <= 0) { me.blink = 1; me.nextBlink = 10 + Math.floor(Math.random() * 30); }
+        me.draw();
+      }
+    }, 125);
+
+    function speak(me, el, text) {
+      clearInterval(el._typing);
+      el.textContent = "";
+      const said = document.createElement("span");
+      const rest = document.createElement("span");
+      rest.className = "ghost"; rest.setAttribute("aria-hidden", "true");
+      el.append(said, rest);
+      if (reduce) { said.textContent = text; me.talk = false; return; }
+      let i = 0;
+      rest.textContent = text;
+      me.talk = true;
+      el._typing = setInterval(() => {
+        i = Math.min(text.length, i + 2);
+        said.textContent = text.slice(0, i);
+        rest.textContent = text.slice(i);
+        if (i >= text.length) { clearInterval(el._typing); me.talk = false; }
+      }, 26);
+    }
+
+    // ---------- Help box ----------
+    const btn = $("#help-btn"), panel = $("#help"), say = $("#help-say");
+    const guide = t1ck($("#help-t1ck"), 3);
+    let tab = "tour", lastSaid = "";
+
+    function placeBelowHeader(el) {
+      const h = document.querySelector("header").getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      el.style.top = Math.round(h.bottom + 12) + "px";
+      el.style.right = Math.round(Math.max(12, innerWidth - b.right)) + "px";
+    }
+    function talk(text) {
+      if (text === lastSaid) return;
+      lastSaid = text;
+      speak(guide, say, text);
+    }
+    function openHelp() {
+      hideNudge();
+      panel.hidden = false;
+      placeBelowHeader(panel);
+      panel.classList.remove("snap"); void panel.offsetWidth; panel.classList.add("snap");
+      btn.setAttribute("aria-expanded", "true");
+      showTab(tab);
+      lastSaid = "";
+      talk(fill(tab === "faq" ? HELP.faqIntro : HELP.greeting));
+      guide.jump();
+    }
+    function closeHelp() {
+      panel.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    }
+    function showTab(name) {
+      tab = name;
+      document.querySelectorAll(".help-tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+      document.querySelectorAll(".help-body [data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== name));
+    }
+
+    btn.addEventListener("click", () => (panel.hidden ? openHelp() : closeHelp()));
+    $("#help-close").addEventListener("click", () => { closeHelp(); btn.focus(); });
+    document.querySelectorAll(".help-tabs [data-tab]").forEach((b) =>
+      b.addEventListener("click", () => {
+        showTab(b.dataset.tab);
+        talk(fill(b.dataset.tab === "faq" ? HELP.faqIntro : HELP.greeting));
+      })
+    );
+    document.addEventListener("pointerdown", (e) => {
+      if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) closeHelp();
+    });
+
+    const CHECK_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.6 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function renderChapters() {
+      const list = $("#chapters");
+      list.textContent = "";
+      HELP.tours.forEach((ch, i) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "chapter";
+        const n = document.createElement("span"); n.className = "chapter-n"; n.textContent = String(i + 1).padStart(2, "0");
+        const txt = document.createElement("span");
+        const name = document.createElement("span"); name.className = "chapter-name"; name.textContent = ch.name;
+        const meta = document.createElement("span"); meta.className = "chapter-meta";
+        meta.textContent = ch.steps.length + (ch.steps.length === 1 ? " step" : " steps");
+        txt.append(name, meta);
+        const done = document.createElement("span"); done.className = "chapter-done";
+        if (store.get(KEY + "done:" + ch.name)) done.innerHTML = CHECK_SVG + "Done";
+        b.append(n, txt, done);
+        const about = () => ch.about && talk(fill(ch.about));
+        b.addEventListener("mouseenter", about);
+        b.addEventListener("focus", about);
+        b.addEventListener("click", () => startTour([ch]));
+        li.append(b); list.append(li);
+      });
+    }
+    $("#tour-all").addEventListener("click", () => startTour(HELP.tours));
+    $("#tour-all").addEventListener("mouseenter", () => talk("I'll go through everything, one bit at a time."));
+
+    function renderFaq() {
+      const list = $("#faq-list");
+      list.textContent = "";
+      HELP.faq.forEach((item) => {
+        const d = document.createElement("details");
+        const s = document.createElement("summary"); s.textContent = fill(item.q);
+        const p = document.createElement("p"); p.textContent = fill(item.a);
+        d.append(s, p);
+        d.dataset.find = (item.q + " " + item.a).toLowerCase();
+        list.append(d);
+      });
+    }
+    $("#faq-search").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll("#faq-list details").forEach((d) => {
+        const hit = !q || d.dataset.find.includes(q);
+        d.hidden = !hit; if (hit) shown++;
+      });
+      $("#faq-none").hidden = shown > 0;
+    });
+
+    // ---------- First-visit nudge ----------
+    const nudge = $("#nudge");
+    const nudgeGuide = t1ck($("#nudge-t1ck"), 2);
+    function hideNudge() { if (!nudge.hidden) nudge.hidden = true; store.set(KEY + "seen", "1"); }
+    $("#nudge-close").addEventListener("click", hideNudge);
+    $("#nudge-go").addEventListener("click", () => { hideNudge(); startTour(HELP.tours); });
+    if (!store.get(KEY + "seen")) {
+      setTimeout(() => {
+        if (!panel.hidden || tour) return;
+        nudge.hidden = false;
+        placeBelowHeader(nudge);
+        nudge.classList.add("snap");
+        nudgeGuide.jump("BANG");
+      }, 900);
+    }
+
+    // ---------- Guided tour ----------
+    const tourEl = $("#tour"), ring = $("#tour-ring"), hole = $("#tour-hole"), card = $("#tour-card");
+    const blocks = tourEl.querySelectorAll(".tour-block");
+    const tourText = $("#tour-text"), nextBtn = $("#tour-next"), backBtn = $("#tour-back");
+    const tourGuide = t1ck($("#tour-t1ck"), 3);
+    let tour = null;
+
+    function startTour(chapters) {
+      const steps = [];
+      chapters.forEach((ch) => ch.steps.forEach((s, i) => steps.push(Object.assign({}, s, { chapter: ch, first: i === 0, lastOfChapter: i === ch.steps.length - 1 }))));
+      if (!steps.length) return;
+      closeHelp(); hideNudge();
+      tour = { steps, i: 0, done: false, el: null, off: null };
+      tourEl.hidden = false;
+      tourEl.classList.add("fresh");
+      showStep();
+      requestAnimationFrame(() => requestAnimationFrame(() => tourEl.classList.remove("fresh")));
+      nextBtn.focus();
+    }
+
+    function showStep() {
+      if (tour.off) { tour.off(); tour.off = null; }
+      const s = tour.steps[tour.i], n = tour.steps.length;
+      // A chapter can reset the tool before its first step
+      if (s.first && typeof s.chapter.prepare === "function") { try { s.chapter.prepare(); } catch (e) { console.error(e); } }
+      if (typeof s.onEnter === "function") { try { s.onEnter(s); } catch (e) { console.error(e); } }
+      const el = s.target ? document.querySelector(s.target) : null;
+      tour.el = el && el.offsetParent !== null ? el : null;
+      if (tour.el) tour.el.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+      $("#tour-meta").textContent = s.chapter.name + " · " + (tour.i + 1) + " of " + n;
+      $("#tour-title").textContent = fill(s.title);
+      const needsClick = !!(s.click && tour.el);
+      $("#tour-hint").hidden = !needsClick;
+      ring.classList.toggle("act", needsClick);
+      nextBtn.hidden = needsClick;
+      backBtn.hidden = false;
+      backBtn.disabled = tour.i === 0;
+      $("#tour-skip").hidden = false;
+      nextBtn.textContent = tour.i === n - 1 ? "Finish" : "Next";
+      speak(tourGuide, tourText, fill(s.text));
+      tourGuide.jump();
+
+      if (needsClick) {
+        const target = tour.el;
+        const onClick = () => setTimeout(() => go(1), 180);
+        target.addEventListener("click", onClick, { once: true });
+        tour.off = () => target.removeEventListener("click", onClick);
+      }
+      layout();
+    }
+
+    function finish() {
+      HELP.tours.forEach((ch) => {
+        if (tour.steps.some((s) => s.chapter === ch)) store.set(KEY + "done:" + ch.name, "1");
+      });
+      tour.done = true; tour.el = null;
+      ring.classList.remove("act");
+      $("#tour-meta").textContent = "Tutorial";
+      $("#tour-title").textContent = "All done";
+      $("#tour-hint").hidden = true;
+      backBtn.hidden = true;
+      $("#tour-skip").hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = "Close";
+      speak(tourGuide, tourText, fill(HELP.doneText));
+      tourGuide.jump("CHECK");
+      layout();
+      nextBtn.focus();
+    }
+
+    function go(d) {
+      if (!tour) return;
+      if (tour.done) return endTour();
+      const s = tour.steps[tour.i];
+      if (d > 0 && s.lastOfChapter) store.set(KEY + "done:" + s.chapter.name, "1");
+      const n = tour.i + d;
+      if (n < 0) return;
+      if (n >= tour.steps.length) return finish();
+      tour.i = n;
+      showStep();
+    }
+
+    function endTour() {
+      if (!tour) return;
+      if (tour.off) tour.off();
+      clearInterval(tourText._typing);
+      tour = null;
+      tourEl.hidden = true;
+      ring.classList.remove("act");
+      renderChapters();
+      btn.focus();
+    }
+
+    function setBox(el, x, y, w, h) {
+      el.style.left = x + "px"; el.style.top = y + "px";
+      el.style.width = Math.max(0, w) + "px"; el.style.height = Math.max(0, h) + "px";
+    }
+
+    function layout() {
+      if (!tour) return;
+      const vw = innerWidth, vh = innerHeight, m = 12, gap = 14, el = tour.el;
+      let r;
+      if (el) {
+        const b = el.getBoundingClientRect(), p = 6;
+        const x = Math.max(4, b.left - p), y = Math.max(4, b.top - p);
+        r = { x, y, w: Math.min(b.right + p, vw - 4) - x, h: Math.min(b.bottom + p, vh - 4) - y };
+        ring.classList.remove("free");
+      } else {
+        r = { x: vw / 2, y: vh / 2, w: 0, h: 0 };
+        ring.classList.add("free");
+      }
+      setBox(ring, r.x, r.y, r.w, r.h);
+      setBox(blocks[0], 0, 0, vw, r.y);
+      setBox(blocks[1], 0, r.y + r.h, vw, vh - r.y - r.h);
+      setBox(blocks[2], 0, r.y, r.x, r.h);
+      setBox(blocks[3], r.x + r.w, r.y, vw - r.x - r.w, r.h);
+      setBox(hole, r.x, r.y, r.w, r.h);
+      const s = tour.done ? null : tour.steps[tour.i];
+      hole.style.pointerEvents = s && s.click && el ? "none" : "auto";
+
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      let top, left;
+      if (!el) {
+        top = (vh - ch) / 2; left = (vw - cw) / 2;
+      } else {
+        left = clamp(r.x + r.w / 2 - cw / 2, m, vw - cw - m);
+        const below = r.y + r.h + gap, above = r.y - gap - ch;
+        if (below + ch <= vh - m) top = below;
+        else if (above >= m) top = above;
+        else {
+          top = clamp(r.y + r.h / 2 - ch / 2, m, vh - ch - m);
+          if (r.x + r.w + gap + cw <= vw - m) left = r.x + r.w + gap;
+          else if (r.x - gap - cw >= m) left = r.x - gap - cw;
+          else top = clamp(r.y + r.h - ch - 24, m, vh - ch - m);
+        }
+      }
+      card.style.left = Math.round(left) + "px";
+      card.style.top = Math.round(top) + "px";
+    }
+
+    nextBtn.addEventListener("click", () => go(1));
+    backBtn.addEventListener("click", () => go(-1));
+    $("#tour-skip").addEventListener("click", endTour);
+    $("#tour-close").addEventListener("click", endTour);
+    hole.addEventListener("click", () => tourGuide.jump("BANG"));
+    blocks.forEach((b) => b.addEventListener("click", () => tourGuide.jump("ASK")));
+
+    // ---------- Keys and resizing ----------
+    document.addEventListener("keydown", (e) => {
+      if (tour) {
+        if (e.key === "Escape") { e.preventDefault(); endTour(); }
+        else if (e.key === "ArrowRight" && !nextBtn.hidden) { e.preventDefault(); go(1); }
+        else if (e.key === "ArrowLeft" && !tour.done) { e.preventDefault(); go(-1); }
+        return;
+      }
+      const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable='true']");
+      if (e.key === "?" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        panel.hidden ? openHelp() : closeHelp();
+      } else if (e.key === "Escape" && !panel.hidden) {
+        closeHelp(); btn.focus();
+      }
+    });
+    addEventListener("resize", () => {
+      if (!panel.hidden) placeBelowHeader(panel);
+      if (!nudge.hidden) placeBelowHeader(nudge);
+      layout();
+    });
+    addEventListener("scroll", layout, true);
+
+    renderChapters();
+    renderFaq();
+
+    window.ArceroHelp = { open: openHelp, close: closeHelp, startTour: (name) => startTour(name ? HELP.tours.filter((t) => t.name === name) : HELP.tours) };
+  })();
+</script>
+</body>
+</html>
