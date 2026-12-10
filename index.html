@@ -482,7 +482,36 @@
   .side-note { margin: 2px 18px 4px; font-size: 12px; color: var(--muted); }
   .side-note:empty { display: none; }
   .side-note.bad { color: var(--fg); }
-  .sat-actions { display: flex; gap: 16px; padding: 22px 18px 4px; }
+  .gear {
+    flex: none; width: 28px; height: 28px; padding: 0;
+    display: grid; place-items: center;
+    border: 1px solid #333; border-radius: 7px; background: none;
+    color: var(--muted); cursor: pointer;
+    transition: color .15s, border-color .15s, background-color .15s;
+  }
+  .gear:hover { color: var(--fg); border-color: var(--fg); }
+  .gear[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .gear svg { width: 15px; height: 15px; }
+
+  /* Satellite settings */
+  .settings { max-width: 680px; padding: 22px 24px 48px; display: flex; flex-direction: column; gap: 32px; }
+  .set-sec h3 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5a5a5a; }
+  .set-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 44px; }
+  .set-row::before, .set-chan::before { content: ">"; color: #333; font-weight: 600; font-size: 14px; }
+  .set-row:focus-within::before, .set-chan:focus-within::before { color: var(--fg); }
+  .set-row .line-input, .set-chan .line-input { font-size: 15px; }
+  .set-text { font-size: 15px; }
+  .set-hint { margin: 2px 0 0 24px; font-size: 12px; color: var(--muted); }
+  .set-hint:empty { display: none; }
+  .set-mem .set-hint { margin: 0; }
+  .set-chan { display: grid; grid-template-columns: 14px 10px minmax(90px, 180px) minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; }
+  .set-chan .hash { color: #555; }
+  .set-chan .topic-text { color: var(--muted); font-size: 13px; }
+  .set-chan .topic { font-size: 13px; color: #cfcfcf; }
+  .set-mem { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 42px; padding: 4px 0 4px 24px; border-bottom: 1px solid #141414; font-size: 14px; }
+  .set-mem .acts { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .set-danger { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-left: 24px; }
+  .set-danger p { margin: 0; font-size: 12px; color: var(--muted); }
   .new-sat { display: flex; flex-direction: column; gap: 12px; padding: 4px 18px; }
   .new-sat p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
   .new-sat .side-note { margin: -4px 0 0; }
@@ -541,6 +570,11 @@
   .msg-main { min-width: 0; }
   .msg-line .uname { margin-right: 10px; }
   .msg-body { color: #e6e6e6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .edited { margin-left: 6px; font-size: 11px; color: #5a5a5a; }
+  .msg-edit { margin-top: 4px; }
+  .msg-edit .line-input { font-size: 14px; padding: 6px 0; }
+  .msg-edit p { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+  .msg-acts button.sure { color: var(--fg); background: #1f1f1f; }
   .msg-pin { margin-left: 8px; color: var(--muted); vertical-align: -2px; }
   .msg-pin svg { width: 12px; height: 12px; }
   .msg-quote {
@@ -578,6 +612,37 @@
   .file-img { display: block; margin-top: 6px; max-width: min(360px, 100%); max-height: 260px; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; background: #0b0b0b; min-width: 60px; min-height: 40px; }
   .day { margin: 14px 0 6px; font-size: 11px; color: #4a4a4a; letter-spacing: .06em; text-transform: uppercase; }
   .day:first-child { margin-top: 0; }
+
+  /* @mentions: highlighted in that person's colour */
+  .mention {
+    padding: 0 4px; border-radius: 4px;
+    color: var(--uc, var(--fg)); font-weight: 600;
+    background: color-mix(in srgb, var(--uc, #fff) 16%, transparent);
+  }
+  .msg.mentions-me { background: color-mix(in srgb, var(--me, #fff) 7%, transparent); box-shadow: inset 2px 0 0 var(--me, #fff); }
+  .msg.mentions-me:hover, .msg.mentions-me.focus { background: color-mix(in srgb, var(--me, #fff) 11%, transparent); }
+  .rail-btn .dot.at, .chan .dot.at {
+    width: auto; height: auto; min-width: 16px; padding: 0 4px;
+    display: grid; place-items: center;
+    background: var(--fg); color: var(--bg);
+    font-size: 10px; font-weight: 700; line-height: 14px; letter-spacing: 0;
+  }
+  .rail-btn .dot.at { top: -6px; right: 0; border: 2px solid #050505; }
+  .compose { position: relative; }
+  .mention-pop {
+    position: absolute; z-index: 6; left: 72px; bottom: calc(100% + 6px);
+    width: 240px; max-width: calc(100% - 96px);
+    list-style: none; margin: 0; padding: 4px;
+    background: var(--bg); border: 1px solid #333; border-radius: 10px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+  }
+  .mention-pop button {
+    width: 100%; display: flex; align-items: center; gap: 4px;
+    padding: 7px 10px; border: 0; border-radius: 6px; background: none;
+    font-size: 14px; text-align: left; cursor: pointer;
+  }
+  .mention-pop button .at { color: var(--muted); }
+  .mention-pop button[aria-selected="true"], .mention-pop button:hover { background: #161616; }
 
   /* Pinned bar */
   .pins { flex: none; border-bottom: 1px solid var(--line); }
@@ -645,8 +710,11 @@
     .app:not(.is-global).show-main .side, .app:not(.is-global):not(.show-main) .main { display: none; }
     .app:not(.is-global) .back { display: inline; }
     .me-pop { left: 76px; }
-    .main-head, .msgs, .say, .pins-btn { padding-left: 16px; padding-right: 16px; }
+    .main-head, .msgs, .say, .pins-btn, .settings { padding-left: 16px; padding-right: 16px; }
+    .set-chan { grid-template-columns: 14px 10px minmax(0, 1fr) auto; }
+    .set-chan .topic, .set-chan .topic-text { grid-column: 3 / -1; }
     .reply-bar, .file-chip { margin-left: 16px; margin-right: 16px; }
+    .mention-pop { left: 16px; max-width: calc(100% - 32px); }
     .msg-acts span:not(.ic) { display: none; }
   }
   @media (max-width: 520px) {
@@ -934,7 +1002,7 @@
             </div>
 
             <div id="panel-sat" hidden>
-              <div class="side-head"><span class="sat-head"><svg class="sat-logo" viewBox="48 48 104 104" aria-hidden="true"><g class="cm-sat"><g transform="translate(100 100) rotate(45)"><rect class="cm-solid" x="-50" y="-17" width="29" height="34" rx="4"/><rect class="cm-solid" x="21" y="-17" width="29" height="34" rx="4"/><rect class="cm-solid" x="-17" y="-25" width="34" height="50" rx="6"/><path class="cm-wave" d="M-20 -38A30 30 0 0 1 20 -38"/></g></g></svg><span class="side-title" id="sat-title"></span></span></div>
+              <div class="side-head"><span class="sat-head"><svg class="sat-logo" viewBox="48 48 104 104" aria-hidden="true"><g class="cm-sat"><g transform="translate(100 100) rotate(45)"><rect class="cm-solid" x="-50" y="-17" width="29" height="34" rx="4"/><rect class="cm-solid" x="21" y="-17" width="29" height="34" rx="4"/><rect class="cm-solid" x="-17" y="-25" width="34" height="50" rx="6"/><path class="cm-wave" d="M-20 -38A30 30 0 0 1 20 -38"/></g></g></svg><span class="side-title" id="sat-title"></span></span><button class="gear" id="sat-settings" type="button" aria-pressed="false" aria-label="Satellite settings" title="Satellite settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.9 1.5h2.2l.4 1.8 1.2.7 1.8-.6 1.1 1.9-1.4 1.3v1.4l1.4 1.3-1.1 1.9-1.8-.6-1.2.7-.4 1.8H6.9l-.4-1.8-1.2-.7-1.8.6-1.1-1.9 1.4-1.3V7.3L2.4 6l1.1-1.9 1.8.6 1.2-.7z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button></div>
               <div class="side-label">channels <button class="plus" id="chan-new" type="button" aria-label="New channel" aria-expanded="false" title="New channel">+</button></div>
               <div class="dm-new" id="chan-new-row" hidden>
                 <span>#</span>
@@ -949,10 +1017,6 @@
               </div>
               <p class="side-note" id="mem-new-note"></p>
               <ul class="mem-list" id="mem-list"></ul>
-              <div class="sat-actions">
-                <button class="link" id="sat-leave" type="button">leave satellite</button>
-                <button class="link" id="sat-delete" type="button">delete satellite</button>
-              </div>
             </div>
 
             <div id="panel-new" hidden>
@@ -982,6 +1046,7 @@
             <div class="scroll" id="msgs-scroll"><div class="msgs" id="msgs"></div></div>
             <div class="drop" id="drop" hidden><div><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>drop to attach</span></div></div>
             <div class="compose">
+              <ul class="mention-pop" id="mention-pop" role="listbox" aria-label="People to mention" hidden></ul>
               <div class="reply-bar" id="reply-bar" hidden>
                 <span class="rb-label">replying to</span><span id="reply-who"></span><span class="rb-text" id="reply-text"></span>
                 <button class="x" id="reply-x" type="button" aria-label="Cancel reply">×</button>
@@ -998,6 +1063,8 @@
               </div>
             </div>
           </div>
+
+          <div class="pane" id="settings-pane" hidden><div class="scroll"><div class="settings" id="settings"></div></div></div>
 
           <div class="pane" id="hint-pane" hidden><p class="empty-line" id="hint-text"></p></div>
         </section>
@@ -1142,8 +1209,10 @@
           { target: "#rail-direct", title: "Direct messages", text: "One-to-one chats live here. Press + next to direct and type someone's username to start one." },
           { target: "#rail-new", title: "Satellites", text: "A satellite is a group chat with its own channels, for a team, a project or a client. Press this to make one." },
           { target: "#rail-sats", title: "Your satellites", text: "Every satellite you're in sits below the line. A white dot means something new." },
+          { target: "#say-input", title: "Mention someone", text: "Type @ and pick a name to mention someone. It shows in their colour, and they get an @ on that channel so they don't miss it." },
           { target: "#attach", title: "Send a file", text: "Click this to attach a file, or just drop one onto the chat. Images show up as pictures." },
           { target: "#msgs-scroll", title: "Reply and pin", text: "Hover over a message, or tap it on a phone, to reply to it or pin it. Pinned messages collect in a bar at the top." },
+          { target: "#msgs-scroll", title: "Edit and delete", text: "Your own messages also have edit and delete. Edited ones show (edited) so everyone knows." },
           { target: "#me-btn", title: "You", text: "Click your initial to change your colour or log out." },
           { target: "#help-btn", title: "Me, any time", text: "Press ? or click this whenever you need me." },
         ],
@@ -1155,11 +1224,16 @@
       { q: "What's a satellite?", a: "A group chat with its own channels, like a team. Whoever makes it is the owner and can add channels and people." },
       { q: "How do I make a satellite?", a: "Click the dashed + under satellites, give it a name and press create. It starts with a #general channel." },
       { q: "How do I add people or channels to a satellite?", a: "Open the satellite. If you're the owner, press + next to channels or members and type a name." },
+      { q: "How do I mention someone?", a: "Type @ in the message box and pick their name, or type @ and their username. They'll see it highlighted and get an @ badge on that channel." },
       { q: "How do I reply to a message?", a: "Hover over it (or tap it on a phone) and press reply. Your message shows a link back to the one you replied to." },
       { q: "How do I send a file?", a: "Click the file button next to the message box, drop a file onto the chat, or paste an image. Files can be up to 25 MB." },
       { q: "Who can open the files I send?", a: "Only the person you're messaging, or the members of that satellite." },
       { q: "How do pins work?", a: "Hover over a message and press pin. Everyone in the chat sees it in the pinned bar at the top. Press unpin to take it off." },
-      { q: "Can I leave a satellite?", a: "Yes. Open it and press leave satellite at the bottom. The owner can delete the whole satellite instead." },
+      { q: "Can I edit or delete a message?", a: "Yes, your own. Hover over it and press edit or delete. Edited messages show (edited). Satellite owners and admins can also delete messages in their channels." },
+      { q: "Where are a satellite's settings?", a: "Open the satellite and press the gear next to its name. You can rename it, rename channels, give channels a topic, manage people, and leave or delete it." },
+      { q: "What's the difference between owner and admin?", a: "Admins can rename the satellite, manage channels and add or remove members. The owner can also make people admins, hand the satellite to someone else, and delete it." },
+      { q: "Can I hand my satellite to someone else?", a: "Yes. In settings, press make owner next to their name. You become an admin, and then you can leave if you want." },
+      { q: "Can I leave a satellite?", a: "Yes. Open its settings and press leave satellite. The owner has to hand it to someone else first, or delete it." },
       { q: "Can I change my colour later?", a: "Yes. Click your initial at the bottom of the rail and pick a new colour. It saves straight away." },
       { q: "Do I need to confirm my email?", a: "Yes. After you create an account, open the link we email you, then log in. Check spam if it doesn't turn up in a minute or two." },
       { q: "I forgot my password.", a: "Open forgot password, type your email and press send. Open the link we email you, and the console will ask for a new password." },
@@ -1350,10 +1424,12 @@
     const q = async (p) => { const { data, error } = await p; if (error) throw error; return data; };
     const PCOLS = "id, username, colour, is_admin";
 
+    const MT = (kind) => (kind === "dm" ? "comms_dms" : "comms_channel_messages");
     const Live = {
       async nameFree(name) { return !!(await q(sb.rpc("comms_username_available", { name }))); },
       async profile(id) { return q(sb.from("comms_profiles").select(PCOLS).eq("id", id).maybeSingle()); },
       async people(ids) { return q(sb.from("comms_profiles").select(PCOLS).in("id", ids)); },
+      async peopleByNames(names) { return q(sb.from("comms_profiles").select(PCOLS).in("username", names)); },
       async byName(name) { return q(sb.from("comms_profiles").select(PCOLS).eq("username", name).maybeSingle()); },
       async setColour(hex) { await q(sb.from("comms_profiles").update({ colour: hex }).eq("id", state.me.id)); },
       // Direct
@@ -1398,8 +1474,17 @@
         return rows.reverse();
       },
       async sendChan(channel_id, body, extra) { return q(sb.from("comms_channel_messages").insert(Object.assign({ channel_id, body }, extra)).select().single()); },
+      async editMsg(kind, id, body) { return q(sb.from(MT(kind)).update({ body }).eq("id", id).select().single()); },
+      async delMsg(kind, m) {
+        if (m.file_path) { try { await sb.storage.from("comms-files").remove([m.file_path]); } catch (e) { console.warn(e); } }
+        await q(sb.from(MT(kind)).delete().eq("id", m.id));
+      },
+      async renameSat(id, name) { return q(sb.from("comms_satellites").update({ name }).eq("id", id).select("id, name, owner, created_at").single()); },
+      async editChannel(id, fields) { return q(sb.from("comms_channels").update(fields).eq("id", id).select().single()); },
+      async setRole(satellite_id, user_id, role) { return q(sb.from("comms_sat_members").update({ role }).eq("satellite_id", satellite_id).eq("user_id", user_id).select().single()); },
+      async transferSat(sat, user_id) { await q(sb.rpc("comms_transfer_satellite", { sat, new_owner: user_id })); },
       async pin(kind, id, on) {
-        const t = kind === "dm" ? "comms_dms" : "comms_channel_messages";
+        const t = MT(kind);
         return q(sb.from(t).update({ pinned_at: on ? new Date().toISOString() : null }).eq("id", id).select().single());
       },
       async upload(path, file) { await q(sb.storage.from("comms-files").upload(path, file, { contentType: file.type || "application/octet-stream" })); },
@@ -1419,13 +1504,18 @@
         on(ch, "INSERT", "comms_channels", h.chanIn);
         on(ch, "DELETE", "comms_channels", h.chanOut);
         on(ch, "DELETE", "comms_satellites", h.satOut);
+        on(ch, "DELETE", "comms_dms", (o) => h.msgGone("dm", o.id));
+        on(ch, "DELETE", "comms_channel_messages", (o) => h.msgGone("chan", o.id));
+        on(ch, "UPDATE", "comms_satellites", h.satUpd);
+        on(ch, "UPDATE", "comms_channels", h.chanUpd);
+        on(ch, "UPDATE", "comms_sat_members", h.memberUpd);
         ch.subscribe();
         return () => sb.removeChannel(ch);
       },
     };
 
     const Demo = (() => {
-      const K = "arcero.comms.demo.v4";
+      const K = "arcero.comms.demo.v5";
       const now = () => new Date().toISOString();
       function seed() {
         const d = { seq: 100, users: {}, dms: [], posts: [], comments: [], sats: [], members: [], channels: [], cmsgs: [], me: null };
@@ -1435,7 +1525,7 @@
         d.comments.push({ id: 2, post_id: 1, author: "demo-t1ck", body: "first!", created_at: now() });
         d.sats.push({ id: 3, name: "Arcero HQ", owner: "demo-gabriel", created_at: now() });
         d.members.push({ satellite_id: 3, user_id: "demo-gabriel", role: "owner" }, { satellite_id: 3, user_id: "demo-t1ck", role: "member" });
-        d.channels.push({ id: 4, satellite_id: 3, name: "general", created_at: now() }, { id: 5, satellite_id: 3, name: "releases", created_at: now() });
+        d.channels.push({ id: 4, satellite_id: 3, name: "general", topic: "", created_at: now() }, { id: 5, satellite_id: 3, name: "releases", topic: "new versions of the arcero tools", created_at: now() });
         d.cmsgs.push({ id: 6, channel_id: 4, author: "demo-t1ck", body: "beep. this is a satellite channel.", created_at: now() });
         return d;
       }
@@ -1467,6 +1557,7 @@
         current() { const d = read(); const u = d.users[d.me]; return u ? { id: u.id, email: u.email, demo: true } : null; },
         async profile(id) { return pick(read().users[id]); },
         async people(ids) { const d = read(); return ids.map((i) => pick(d.users[i])).filter(Boolean); },
+        async peopleByNames(names) { return Object.values(read().users).filter((u) => names.includes(u.username)).map(pick); },
         async byName(name) { return pick(Object.values(read().users).find((u) => u.username === name)); },
         async setColour(hex) { const d = read(); d.users[mine()].colour = hex; write(d); },
         async dmIndex() { return read().dms.filter((m) => m.sender === mine() || m.recipient === mine()).reverse(); },
@@ -1520,6 +1611,25 @@
         async removeMember(satellite_id, user_id) { const d = read(); d.members = d.members.filter((m) => !(m.satellite_id === satellite_id && m.user_id === user_id)); write(d); },
         async chanMsgs(channel_id) { return read().cmsgs.filter((m) => m.channel_id === channel_id); },
         async sendChan(channel_id, body, extra) { const d = read(); const m = Object.assign({ id: d.seq++, channel_id, author: mine(), body, created_at: now() }, extra); d.cmsgs.push(m); write(d); return m; },
+        async editMsg(kind, id, body) {
+          const d = read(); const m = (kind === "dm" ? d.dms : d.cmsgs).find((x) => x.id === id);
+          m.body = body; m.edited_at = now(); write(d); return Object.assign({}, m);
+        },
+        async delMsg(kind, m) {
+          const d = read();
+          if (kind === "dm") d.dms = d.dms.filter((x) => x.id !== m.id); else d.cmsgs = d.cmsgs.filter((x) => x.id !== m.id);
+          (kind === "dm" ? d.dms : d.cmsgs).forEach((x) => { if (x.reply_to === m.id) x.reply_to = null; });
+          if (m.file_path && d.files) delete d.files[m.file_path];
+          write(d);
+        },
+        async renameSat(id, name) { const d = read(); const s = d.sats.find((x) => x.id === id); s.name = name; write(d); return Object.assign({}, s); },
+        async editChannel(id, fields) { const d = read(); const c = d.channels.find((x) => x.id === id); Object.assign(c, fields); write(d); return Object.assign({}, c); },
+        async setRole(satellite_id, user_id, role) { const d = read(); const m = d.members.find((x) => x.satellite_id === satellite_id && x.user_id === user_id); m.role = role; write(d); return Object.assign({}, m); },
+        async transferSat(sat, user_id) {
+          const d = read();
+          d.members.forEach((m) => { if (m.satellite_id === sat && m.user_id === mine()) m.role = "admin"; if (m.satellite_id === sat && m.user_id === user_id) m.role = "owner"; });
+          d.sats.find((x) => x.id === sat).owner = user_id; write(d);
+        },
         async pin(kind, id, on) {
           const d = read(); const m = (kind === "dm" ? d.dms : d.cmsgs).find((x) => x.id === id);
           m.pinned_at = on ? now() : null; m.pinned_by = on ? mine() : null; write(d); return Object.assign({}, m);
@@ -1656,7 +1766,7 @@
     const people = new Map();
     const blank = () => ({
       space: "direct", sat: null, target: null,
-      partners: new Map(), unreadDm: new Set(), unreadChan: new Set(),
+      partners: new Map(), unreadDm: new Set(), unreadChan: new Set(), mentionChan: new Set(), noSuchName: new Set(),
       sats: new Map(),
       posts: new Map(), comments: new Map(), loadedPosts: false,
       msgIds: new Set(), lastDay: "", unsub: null,
@@ -1681,7 +1791,8 @@
     }
     function repaintNames(id) {
       const p = people.get(id); if (!p) return;
-      document.querySelectorAll('.uname[data-uid="' + id + '"]').forEach((s) => s.style.setProperty("--uc", p.colour));
+      document.querySelectorAll('.uname[data-uid="' + id + '"], .mention[data-uid="' + id + '"]').forEach((s) => s.style.setProperty("--uc", p.colour));
+      if (state.me && id === state.me.id) el.appView.style.setProperty("--me", p.colour);
     }
 
     const pad = (n) => String(n).padStart(2, "0");
@@ -1718,7 +1829,8 @@
       $("#me-email").textContent = user.email || "";
       swatches($("#me-swatches"), () => state.me.colour, saveColour);
 
-      view.unsub = DB.subscribe({ dm: onDm, chanMsg: onChanMsg, msgUpd: onMsgUpdate,
+      view.unsub = DB.subscribe({ dm: onDm, chanMsg: onChanMsg, msgUpd: onMsgUpdate, msgGone: onMsgGone,
+        satUpd: onSatUpd, chanUpd: onChanUpd, memberUpd: onMemberUpd,
         memberIn: onMemberIn, memberOut: onMemberOut, chanIn: onChanIn, chanOut: onChanOut, satOut: (o) => dropSat(o.id) });
       try {
         const idx = await DB.dmIndex();
@@ -1752,6 +1864,7 @@
       $("#me-user").style.setProperty("--uc", me.colour);
       $("#me-tile").textContent = me.username.slice(0, 1).toUpperCase();
       $("#me-btn").style.setProperty("--uc", me.colour);
+      el.appView.style.setProperty("--me", me.colour);
       $("#me-lab").textContent = me.username;
     }
 
@@ -1792,7 +1905,7 @@
 
     // ---------- Layout: rail, panel, main ----------
     const PANELS = { direct: "#panel-direct", sat: "#panel-sat", new: "#panel-new" };
-    const PANES = ["#chat-pane", "#hint-pane"];
+    const PANES = ["#chat-pane", "#settings-pane", "#hint-pane"];
     function showSpace(space) {
       view.space = space;
       Object.entries(PANELS).forEach(([k, sel]) => ($(sel).hidden = k !== space));
@@ -1822,11 +1935,13 @@
       return s.toUpperCase();
     }
     function satUnread(s) { for (const id of s.channels.keys()) if (view.unreadChan.has(id)) return true; return false; }
+    function satMentioned(s) { for (const id of s.channels.keys()) if (view.mentionChan.has(id)) return true; return false; }
 
-    function railBtn(btn, on, dot) {
+    function railBtn(btn, on, dot, at) {
       btn.setAttribute("aria-current", String(on));
       const old = btn.querySelector(".dot"); if (old) old.remove();
-      if (dot) btn.append(make("span", "dot"));
+      if (at) btn.append(make("span", "dot at", "@"));
+      else if (dot) btn.append(make("span", "dot"));
     }
     function renderRail() {
       railBtn($("#rail-direct"), view.space === "direct", view.unreadDm.size > 0);
@@ -1837,7 +1952,7 @@
         const b = make("button", "rail-btn");
         b.type = "button"; b.title = s.name; b.dataset.sat = s.id;
         b.append(make("span", "tile", initials(s.name)), make("span", "lab", s.name));
-        railBtn(b, view.space === "sat" && view.sat === s.id, satUnread(s));
+        railBtn(b, view.space === "sat" && view.sat === s.id, satUnread(s), satMentioned(s));
         b.addEventListener("click", () => openSat(s.id));
         box.append(b);
       });
@@ -1931,8 +2046,24 @@
     $("#sat-create").addEventListener("click", createSat);
     $("#sat-name").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); createSat(); } });
 
-    const isOwner = (s) => s && s.members.get(state.me.id) === "owner";
+    const roleOf = (s, uid) => s && s.members.get(uid);
+    const isOwner = (s) => roleOf(s, state.me.id) === "owner";
+    const canManage = (s) => ["owner", "admin"].includes(roleOf(s, state.me.id));
     const chanOrder = (s) => [...s.channels.values()].sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+    const chanSub = (s, c) => (c.topic ? s.name + " · " + c.topic : s.name);
+    const ROLE_ORDER = { owner: 0, admin: 1, member: 2 };
+
+    function refreshHead() {
+      const t = view.target; if (!t) return;
+      if (t.kind === "chan") {
+        const s = satOfChan(t.id); if (!s) return;
+        const c = s.channels.get(t.id);
+        setHead("#", document.createTextNode(c.name), chanSub(s, c));
+        say.placeholder = "message #" + c.name;
+      } else if (t.kind === "settings") {
+        const s = view.sats.get(t.sat); if (s) setHead("", document.createTextNode("settings"), s.name);
+      }
+    }
 
     function openSat(id) {
       const s = view.sats.get(id); if (!s) return;
@@ -1942,98 +2073,257 @@
       renderSatPanel();
       const first = s.channels.get(s.lastChan) || chanOrder(s)[0];
       if (first) openChat({ kind: "chan", id: first.id });
-      else { showMain(false); hint(isOwner(s) ? "no channels yet. press + next to channels to add one." : "no channels yet.", s.name); }
+      else { showMain(false); hint(canManage(s) ? "no channels yet. press + next to channels to add one." : "no channels yet.", s.name); }
     }
 
     function renderSatPanel() {
       const s = view.sats.get(view.sat); if (!s || view.space !== "sat") return;
-      const owner = isOwner(s);
+      const manage = canManage(s);
       $("#sat-title").textContent = s.name;
       $("#sat-title").title = s.name;
-      $("#chan-new").hidden = !owner;
-      $("#mem-new").hidden = !owner;
-      $("#sat-leave").hidden = owner;
-      $("#sat-delete").hidden = !owner;
+      $("#chan-new").hidden = !manage;
+      $("#mem-new").hidden = !manage;
+      $("#sat-settings").setAttribute("aria-pressed", String(!!(view.target && view.target.kind === "settings")));
 
       const cl = $("#chan-list"); cl.textContent = "";
       chanOrder(s).forEach((c) => {
-        const li = make("li", "li-x");
+        const li = make("li");
         const b = make("button", "chan"); b.type = "button";
         b.append(make("span", "pre", "#"), make("span", "nm", c.name));
-        if (view.unreadChan.has(c.id)) b.append(make("span", "dot"));
+        if (c.topic) b.title = c.topic;
+        if (view.mentionChan.has(c.id)) b.append(make("span", "dot at", "@"));
+        else if (view.unreadChan.has(c.id)) b.append(make("span", "dot"));
         if (view.target && view.target.kind === "chan" && view.target.id === c.id) b.setAttribute("aria-current", "true");
         b.addEventListener("click", () => openChat({ kind: "chan", id: c.id }));
         li.append(b);
-        if (owner) li.append(confirmX("delete #" + c.name, async () => { await DB.delChannel(c.id); onChanOut({ id: c.id }); status("#" + c.name + " deleted"); }));
         cl.append(li);
       });
 
       const ml = $("#mem-list"); ml.textContent = "";
-      [...s.members.entries()].sort((a, b) => (a[1] === "owner" ? -1 : b[1] === "owner" ? 1 : 0)).forEach(([uid, role]) => {
-        const li = make("li", "mem li-x");
+      [...s.members.entries()].sort((a, b) => ROLE_ORDER[a[1]] - ROLE_ORDER[b[1]] || nameOf(a[0]).localeCompare(nameOf(b[0]))).forEach(([uid, role]) => {
+        const li = make("li", "mem");
         li.append(nameTag(uid));
-        if (role === "owner") li.append(make("span", "tag", "owner"));
-        if (owner && uid !== state.me.id) li.append(confirmX("remove", async () => {
-          await DB.removeMember(s.id, uid); s.members.delete(uid); renderSatPanel();
-          status("removed @" + ((people.get(uid) || {}).username || "someone"));
-        }));
+        if (role !== "member") li.append(make("span", "tag", role));
         ml.append(li);
       });
+      renderSettings();
     }
 
-    // × that asks once before it acts
-    function confirmX(label, act) {
-      const x = make("button", "x", "×"); x.type = "button"; x.title = label; x.setAttribute("aria-label", label);
-      x.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "sure?"; x.style.opacity = 1; setTimeout(() => { x.dataset.sure = ""; x.textContent = "×"; x.style.opacity = ""; }, 3000); return; }
+    // A text button that asks once before it acts
+    function confirmLink(label, sureLabel, act) {
+      const b = make("button", "link", label); b.type = "button";
+      b.addEventListener("click", async () => {
+        if (b.dataset.sure !== "1") {
+          b.dataset.sure = "1"; b.textContent = sureLabel;
+          setTimeout(() => { b.dataset.sure = ""; b.textContent = label; }, 3000);
+          return;
+        }
+        b.classList.add("busy");
         try { await act(); } catch (err) { fail(err); }
+        finally { b.classList.remove("busy"); }
       });
-      return x;
+      return b;
+    }
+
+    async function addChannel(s, name, note) {
+      if (!/^[a-z0-9][a-z0-9-]{0,29}$/.test(name)) return note("letters, numbers and - only.", true), false;
+      if ([...s.channels.values()].some((c) => c.name === name)) return note("#" + name + " already exists.", true), false;
+      try {
+        const c = await DB.addChannel(s.id, name);
+        s.channels.set(c.id, c);
+        return c;
+      } catch (e) { if (isDup(e)) note("#" + name + " already exists.", true); else fail(e); return false; }
+    }
+    async function addMember(s, name, note) {
+      if (name === state.me.username) return note("that's you.", true), false;
+      note("looking for @" + name + "…");
+      try {
+        const p = await DB.byName(name);
+        if (!p) return note("no one called @" + name + ".", true), false;
+        if (s.members.has(p.id)) return note("@" + name + " is already in.", true), false;
+        people.set(p.id, p);
+        await DB.addMember(s.id, p.id);
+        s.members.set(p.id, "member");
+        note("");
+        status("added @" + name + " to " + s.name);
+        return true;
+      } catch (e) { if (isDup(e)) note("@" + name + " is already in.", true); else { note(""); fail(e); } return false; }
     }
 
     const chanAdder = adder("#chan-new", "#chan-new-row", "#chan-new-input", "#chan-new-note", cleanChan, async (name, ui) => {
       const s = view.sats.get(view.sat); if (!s) return;
-      if (!/^[a-z0-9][a-z0-9-]{0,29}$/.test(name)) return ui.note("letters, numbers and - only.", true);
-      if ([...s.channels.values()].some((c) => c.name === name)) return ui.note("#" + name + " already exists.", true);
-      try {
-        const c = await DB.addChannel(s.id, name);
-        s.channels.set(c.id, c);
-        ui.toggle(false);
-        openChat({ kind: "chan", id: c.id });
-      } catch (e) { if (isDup(e)) ui.note("#" + name + " already exists.", true); else fail(e); }
+      const c = await addChannel(s, name, ui.note);
+      if (c) { ui.toggle(false); openChat({ kind: "chan", id: c.id }); }
     });
-
     const memAdder = adder("#mem-new", "#mem-new-row", "#mem-new-input", "#mem-new-note", cleanName, async (name, ui) => {
       const s = view.sats.get(view.sat); if (!s) return;
-      ui.note("looking for @" + name + "…");
-      try {
-        const p = await DB.byName(name);
-        if (!p) return ui.note("no one called @" + name + ".", true);
-        if (s.members.has(p.id)) return ui.note("@" + name + " is already in.", true);
-        people.set(p.id, p);
-        await DB.addMember(s.id, p.id);
-        s.members.set(p.id, "member");
-        ui.toggle(false);
-        renderSatPanel();
-        status("added @" + name + " to " + s.name);
-      } catch (e) { if (isDup(e)) ui.note("@" + name + " is already in.", true); else { ui.note(""); fail(e); } }
+      if (await addMember(s, name, ui.note)) { ui.toggle(false); renderSatPanel(); }
     });
 
-    $("#sat-leave").addEventListener("click", async (e) => {
-      const b = e.currentTarget, s = view.sats.get(view.sat); if (!s) return;
-      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "sure? click again"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "leave satellite"; }, 3000); return; }
-      try { await DB.removeMember(s.id, state.me.id); dropSat(s.id); status("left " + s.name); } catch (err) { fail(err); }
+    // ---------- Satellite settings ----------
+    $("#sat-settings").addEventListener("click", () => {
+      if (view.target && view.target.kind === "settings") {
+        const s = view.sats.get(view.sat);
+        const c = s && (s.channels.get(s.lastChan) || chanOrder(s)[0]);
+        return c ? openChat({ kind: "chan", id: c.id }) : openSat(view.sat);
+      }
+      openSettings();
     });
-    $("#sat-delete").addEventListener("click", async (e) => {
-      const b = e.currentTarget, s = view.sats.get(view.sat); if (!s) return;
-      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "deletes every channel. click again"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "delete satellite"; }, 3000); return; }
-      try { await DB.deleteSat(s.id); dropSat(s.id); status(s.name + " deleted"); } catch (err) { fail(err); }
-    });
+    function openSettings() {
+      const s = view.sats.get(view.sat); if (!s) return;
+      view.target = { kind: "settings", sat: s.id };
+      showMain(true);
+      showPane("#settings-pane");
+      renderSatPanel();
+      refreshHead();
+      renderRail();
+    }
+
+    // One "> value" line that saves on Enter or when you click away
+    function editLine(value, placeholder, maxLength, clean, save) {
+      const inp = make("input", "line-input");
+      inp.type = "text"; inp.value = value; inp.placeholder = placeholder; inp.maxLength = maxLength; inp.spellcheck = false;
+      let saved = value;
+      const commit = async () => {
+        const v = inp.value.trim();
+        if (v === saved) return;
+        inp.disabled = true;
+        try { const ok = await save(v); if (ok === false) inp.value = saved; else saved = v; }
+        catch (e) { inp.value = saved; fail(e); }
+        finally { inp.disabled = false; }
+      };
+      if (clean) inp.addEventListener("input", () => { const c = clean(inp.value); if (c !== inp.value) inp.value = c; });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); inp.blur(); }
+        else if (e.key === "Escape") { e.preventDefault(); inp.value = saved; inp.blur(); }
+      });
+      inp.addEventListener("blur", commit);
+      return inp;
+    }
+
+    function renderSettings() {
+      const t = view.target;
+      if (!t || t.kind !== "settings") return;
+      const box = $("#settings");
+      if (box.contains(document.activeElement) && document.activeElement.matches("input")) return;
+      const s = view.sats.get(t.sat); if (!s) return;
+      const manage = canManage(s), owner = isOwner(s);
+      box.textContent = "";
+      const section = (title) => { const sec = make("section", "set-sec"); sec.append(make("h3", null, title)); box.append(sec); return sec; };
+
+      // Name
+      const sName = section("satellite");
+      const nameRow = make("div", "set-row");
+      if (manage) {
+        nameRow.append(editLine(s.name, "satellite name", 40, null, async (v) => {
+          if (!v) { status("a satellite needs a name", true); return false; }
+          const r = await DB.renameSat(s.id, v.replace(/\s+/g, " "));
+          s.name = r.name; renderRail(); renderSatPanel(); refreshHead(); status("renamed to " + r.name);
+        }));
+      } else nameRow.append(make("span", "set-text", s.name));
+      sName.append(nameRow);
+      if (manage) sName.append(make("p", "set-hint", "press enter to save"));
+
+      // Channels
+      const sChan = section("channels");
+      chanOrder(s).forEach((c) => {
+        const row = make("div", "set-chan");
+        row.append(make("span", "hash", "#"));
+        if (manage) {
+          row.append(editLine(c.name, "name", 30, cleanChan, async (v) => {
+            if (!/^[a-z0-9][a-z0-9-]{0,29}$/.test(v)) { status("channel names use letters, numbers and -", true); return false; }
+            if ([...s.channels.values()].some((x) => x.id !== c.id && x.name === v)) { status("#" + v + " already exists", true); return false; }
+            const r = await DB.editChannel(c.id, { name: v });
+            Object.assign(c, r); renderSatPanel(); status("channel renamed to #" + v);
+          }));
+          const topic = editLine(c.topic || "", "add a topic", 140, null, async (v) => {
+            const r = await DB.editChannel(c.id, { topic: v });
+            Object.assign(c, r); renderSatPanel(); status(v ? "topic saved" : "topic removed");
+          });
+          topic.classList.add("topic");
+          row.append(topic);
+          row.append(confirmLink("delete", "deletes all its messages. sure?", async () => {
+            await DB.delChannel(c.id); onChanOut({ id: c.id }); status("#" + c.name + " deleted");
+          }));
+        } else {
+          row.append(make("span", "set-text", c.name), make("span", "topic-text", c.topic || ""), make("span"));
+        }
+        sChan.append(row);
+      });
+      if (manage) {
+        const addRow = make("div", "set-row");
+        const note = make("p", "set-hint", "");
+        const inp = make("input", "line-input"); inp.type = "text"; inp.maxLength = 30; inp.placeholder = "new channel name, then enter";
+        inp.addEventListener("input", () => { const c = cleanChan(inp.value); if (c !== inp.value) inp.value = c; });
+        inp.addEventListener("keydown", async (e) => {
+          if (e.key !== "Enter") return; e.preventDefault();
+          const v = inp.value.trim(); if (!v) return;
+          const c = await addChannel(s, v, (txt) => (note.textContent = txt));
+          if (c) { inp.value = ""; inp.blur(); renderSatPanel(); status("#" + c.name + " added"); }
+        });
+        addRow.append(inp);
+        sChan.append(addRow, note);
+      }
+
+      // People
+      const sMem = section("people");
+      [...s.members.entries()].sort((a, b) => ROLE_ORDER[a[1]] - ROLE_ORDER[b[1]] || nameOf(a[0]).localeCompare(nameOf(b[0]))).forEach(([uid, role]) => {
+        const row = make("div", "set-mem");
+        row.append(nameTag(uid));
+        if (role !== "member") row.append(make("span", "tag", role));
+        if (uid === state.me.id) row.append(make("span", "set-hint", "you"));
+        const acts = make("span", "acts");
+        const who = "@" + nameOf(uid);
+        if (owner && uid !== state.me.id) {
+          if (role === "member") acts.append(confirmLink("make admin", "make " + who + " admin?", async () => { await DB.setRole(s.id, uid, "admin"); s.members.set(uid, "admin"); renderSatPanel(); status(who + " is now an admin"); }));
+          if (role === "admin") acts.append(confirmLink("remove admin", "sure?", async () => { await DB.setRole(s.id, uid, "member"); s.members.set(uid, "member"); renderSatPanel(); status(who + " is now a member"); }));
+          acts.append(confirmLink("make owner", "hand " + s.name + " to " + who + "?", async () => {
+            await DB.transferSat(s.id, uid);
+            s.members.set(state.me.id, "admin"); s.members.set(uid, "owner"); s.owner = uid;
+            renderSatPanel(); status(who + " now owns " + s.name + ". you're an admin");
+          }));
+        }
+        const canRemove = uid !== state.me.id && ((owner && role !== "owner") || (manage && role === "member"));
+        if (canRemove) acts.append(confirmLink("remove", "remove " + who + "?", async () => {
+          await DB.removeMember(s.id, uid); s.members.delete(uid); renderSatPanel(); status("removed " + who);
+        }));
+        row.append(acts);
+        sMem.append(row);
+      });
+      if (manage) {
+        const addRow = make("div", "set-row");
+        const note = make("p", "set-hint", "");
+        const inp = make("input", "line-input"); inp.type = "text"; inp.maxLength = 20; inp.placeholder = "add someone by username, then enter";
+        inp.addEventListener("input", () => { const c = cleanName(inp.value); if (c !== inp.value) inp.value = c; });
+        inp.addEventListener("keydown", async (e) => {
+          if (e.key !== "Enter") return; e.preventDefault();
+          const v = inp.value.trim(); if (!v) return;
+          const ok = await addMember(s, v, (txt) => (note.textContent = txt));
+          if (ok) { inp.value = ""; inp.blur(); renderSatPanel(); }
+        });
+        addRow.append(inp);
+        sMem.append(addRow, note);
+      }
+
+      // Leave or delete
+      const sEnd = section(owner ? "delete" : "leave");
+      const end = make("div", "set-danger");
+      if (owner) {
+        end.append(make("p", null, "you own this satellite. to leave it, make someone else owner first."));
+        end.append(confirmLink("delete satellite", "deletes every channel and message. click again", async () => {
+          await DB.deleteSat(s.id); dropSat(s.id); status(s.name + " deleted");
+        }));
+      } else {
+        end.append(confirmLink("leave satellite", "sure? click again", async () => {
+          await DB.removeMember(s.id, state.me.id); dropSat(s.id); status("left " + s.name);
+        }));
+      }
+      sEnd.append(end);
+    }
 
     function dropSat(id) {
       const s = view.sats.get(id); if (!s) return;
-      s.channels.forEach((c, cid) => view.unreadChan.delete(cid));
+      s.channels.forEach((c, cid) => { view.unreadChan.delete(cid); view.mentionChan.delete(cid); });
       view.sats.delete(id);
       if (view.space === "sat" && view.sat === id) openDirect();
       else renderRail();
@@ -2064,6 +2354,26 @@
       const s = view.sats.get(old.satellite_id);
       if (s && s.members.delete(old.user_id)) renderSatPanel();
     }
+    function onSatUpd(row) {
+      const s = view.sats.get(row.id); if (!s) return;
+      s.name = row.name; s.owner = row.owner;
+      renderRail(); renderSatPanel();
+      refreshHead();
+    }
+    function onChanUpd(c) {
+      const s = view.sats.get(c.satellite_id); if (!s || !s.channels.has(c.id)) return;
+      Object.assign(s.channels.get(c.id), c);
+      renderSatPanel();
+      refreshHead();
+    }
+    function onMemberUpd(row) {
+      const s = view.sats.get(row.satellite_id); if (!s) return;
+      const before = s.members.get(row.user_id);
+      s.members.set(row.user_id, row.role);
+      if (row.user_id === state.me.id && before !== row.role) status("you're now " + (row.role === "member" ? "a member" : "the " + row.role) + " of " + s.name);
+      renderSatPanel();
+      if (view.target && view.target.kind === "chan") rerenderAll();
+    }
     function onChanIn(c) {
       const s = view.sats.get(c.satellite_id);
       if (!s || s.channels.has(c.id)) return;
@@ -2075,6 +2385,7 @@
         if (!s.channels.delete(old.id)) continue;
         view.unreadChan.delete(old.id);
         if (view.target && view.target.kind === "chan" && view.target.id === old.id) { view.target = null; openSat(s.id); }
+        else if (view.target && view.target.kind === "settings") renderSatPanel();
         else renderSatPanel();
         renderRail();
         return;
@@ -2086,6 +2397,8 @@
     const ICON = {
       file: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
       pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5l-.7 4.2 2.7 2.6v1.2h-8.9V8.3l2.6-2.6z M8 9.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+      edit: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3-8 8H2.5v-3z M9 4l3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+      trash: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11 M6 4.5V2.5h4v2 M4 4.5l.7 9h6.6l.7-9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
       reply: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3.5 2.5 7.5l4 4 M2.5 7.5h7a4 4 0 0 1 4 4v1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
     const icon = (k) => { const s = make("span", "ic"); s.innerHTML = ICON[k]; return s; };
@@ -2095,6 +2408,39 @@
     const nameOf = (id) => (people.get(id) || {}).username || "someone";
     const chat = { data: new Map(), els: new Map(), reply: null, file: null };
     const MAX_FILE = demo ? 1.5 * 1048576 : 25 * 1048576;
+
+    // @mentions
+    const MENTION = /(^|[^\w@])@([a-z0-9_]{3,20})(?![\w])/gi;
+    function mentionedNames(body) {
+      const out = new Set();
+      if (body) for (const m of body.matchAll(MENTION)) out.add(m[2].toLowerCase());
+      return out;
+    }
+    function personByName(n) { for (const p of people.values()) if (p.username === n) return p; return null; }
+    async function ensureNames(names) {
+      const miss = [...names].filter((n) => !personByName(n) && !view.noSuchName.has(n));
+      if (!miss.length) return;
+      (await DB.peopleByNames(miss)).forEach((p) => people.set(p.id, p));
+      miss.forEach((n) => { if (!personByName(n)) view.noSuchName.add(n); });
+    }
+    const mentionsMe = (m) => !!(m.body && state.me && mentionedNames(m.body).has(state.me.username));
+    function bodyEl(text) {
+      const span = make("span", "msg-body");
+      let last = 0;
+      for (const mt of text.matchAll(MENTION)) {
+        const p = personByName(mt[2].toLowerCase());
+        if (!p) continue;
+        const start = mt.index + mt[1].length;
+        span.append(document.createTextNode(text.slice(last, start)));
+        const chip = make("span", "mention", "@" + p.username);
+        chip.style.setProperty("--uc", p.colour);
+        chip.dataset.uid = p.id;
+        span.append(chip);
+        last = start + 1 + mt[2].length;
+      }
+      span.append(document.createTextNode(text.slice(last)));
+      return span;
+    }
 
     function satOfChan(id) { for (const s of view.sats.values()) if (s.channels.has(id)) return s; return null; }
 
@@ -2113,8 +2459,9 @@
         const c = s.channels.get(target.id);
         s.lastChan = c.id;
         view.unreadChan.delete(c.id);
+        view.mentionChan.delete(c.id);
         if (view.space !== "sat" || view.sat !== s.id) { view.sat = s.id; showSpace("sat"); }
-        setHead("#", document.createTextNode(c.name), s.name);
+        setHead("#", document.createTextNode(c.name), chanSub(s, c));
         say.placeholder = "message #" + c.name;
         renderSatPanel();
       }
@@ -2129,6 +2476,8 @@
         const rows = target.kind === "dm" ? await DB.dms(target.id) : await DB.chanMsgs(target.id);
         if (view.target !== target) return;
         await ensurePeople(rows.map(who));
+        await ensureNames(new Set(rows.flatMap((r) => [...mentionedNames(r.body)]))).catch(() => {});
+        if (view.target !== target) return;
         msgs.textContent = "";
         if (!rows.length) msgs.append(make("p", "empty-line", target.kind === "dm" ? "no messages yet. say hi." : "nothing here yet. start the conversation."));
         rows.forEach((r) => chat.data.set(r.id, r));
@@ -2147,7 +2496,7 @@
 
     function msgEl(m) {
       const d = new Date(m.created_at);
-      const row = make("div", "msg" + (m.pinned_at ? " pinned" : ""));
+      const row = make("div", "msg" + (m.pinned_at ? " pinned" : "") + (mentionsMe(m) && who(m) !== state.me.id ? " mentions-me" : ""));
       row.dataset.id = m.id;
       const main = make("div", "msg-main");
       if (m.reply_to) {
@@ -2161,12 +2510,27 @@
       }
       const line = make("div", "msg-line");
       line.append(nameTag(who(m)));
-      if (m.body) line.append(make("span", "msg-body", m.body));
+      if (m.body) line.append(bodyEl(m.body));
+      if (m.edited_at) line.append(make("span", "edited", "(edited)"));
       if (m.pinned_at) { const p = icon("pin"); p.classList.add("msg-pin"); p.title = "pinned"; line.append(p); }
       main.append(line);
       if (m.file_path) main.append(fileEl(m));
       const acts = make("div", "msg-acts");
       acts.append(actBtn("reply", "reply", () => startReply(m.id)), actBtn("pin", m.pinned_at ? "unpin" : "pin", () => togglePin(m.id)));
+      const mine = who(m) === state.me.id;
+      const t = view.target, sat = t && t.kind === "chan" ? satOfChan(t.id) : null;
+      if (mine) acts.append(actBtn("edit", "edit", () => startEdit(m.id)));
+      if (mine || (sat && canManage(sat))) {
+        const del = actBtn("trash", "delete", () => {
+          if (del.dataset.sure !== "1") {
+            del.dataset.sure = "1"; del.classList.add("sure"); del.lastChild.textContent = "sure?";
+            setTimeout(() => { del.dataset.sure = ""; del.classList.remove("sure"); del.lastChild.textContent = "delete"; }, 3000);
+            return;
+          }
+          deleteMsg(m.id);
+        });
+        acts.append(del);
+      }
       row.append(make("time", null, clock(d)), main, acts);
       row.addEventListener("click", (e) => {
         if (e.target.closest("button, a, img")) return;
@@ -2283,13 +2647,61 @@
       if (t.kind === "chan") return r.channel_id === t.id;
       return r.channel_id === undefined && (r.sender === t.id || r.recipient === t.id);
     }
+    function rerow(id) {
+      const m = chat.data.get(id), el = chat.els.get(id);
+      if (!m || !el) return;
+      const fresh = msgEl(m); el.replaceWith(fresh); chat.els.set(id, fresh);
+    }
+    function rerenderAll() { [...chat.els.keys()].forEach(rerow); }
     function onMsgUpdate(r) {
       if (!r || !inOpenChat(r) || !chat.data.has(r.id)) return;
       const m = chat.data.get(r.id);
-      m.pinned_at = r.pinned_at; m.pinned_by = r.pinned_by;
-      const el = chat.els.get(r.id);
-      if (el) { const fresh = msgEl(m); el.replaceWith(fresh); chat.els.set(r.id, fresh); }
+      ["body", "edited_at", "pinned_at", "pinned_by", "reply_to"].forEach((k) => { if (k in r) m[k] = r[k]; });
+      ensureNames(mentionedNames(m.body)).catch(() => {}).then(() => {
+        rerow(r.id);
+        chat.data.forEach((x) => { if (x.reply_to === r.id) rerow(x.id); });
+        renderPins();
+      });
+    }
+    function onMsgGone(kind, id) {
+      const t = view.target;
+      if (!t || t.kind !== kind || !chat.data.has(id)) return;
+      const el = chat.els.get(id); if (el) el.remove();
+      chat.els.delete(id); chat.data.delete(id);
+      if (chat.reply === id) clearReply();
+      chat.data.forEach((x) => { if (x.reply_to === id) { x.reply_to = null; rerow(x.id); } });
       renderPins();
+    }
+
+    // Edit and delete your own messages
+    function startEdit(id) {
+      const m = chat.data.get(id), row = chat.els.get(id);
+      if (!m || !row || row.querySelector(".msg-edit")) return;
+      const line = row.querySelector(".msg-line");
+      line.querySelectorAll(".msg-body, .edited").forEach((x) => (x.hidden = true));
+      const box = make("div", "msg-edit");
+      const inp = make("input", "line-input"); inp.type = "text"; inp.maxLength = 2000; inp.value = m.body || "";
+      inp.setAttribute("aria-label", "Edit message");
+      box.append(inp, make("p", null, "enter to save · esc to cancel"));
+      line.after(box);
+      row.classList.add("focus");
+      inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+      inp.addEventListener("keydown", async (e) => {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return rerow(id); }
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const text = inp.value.trim();
+        if (text === (m.body || "")) return rerow(id);
+        if (!text && !m.file_path) return status("a message can't be empty. delete it instead", true);
+        inp.disabled = true;
+        try { const r = await DB.editMsg(view.target.kind, id, text); onMsgUpdate(r); status("edited"); say.focus(); }
+        catch (err) { inp.disabled = false; fail(err); }
+      });
+    }
+    async function deleteMsg(id) {
+      const m = chat.data.get(id), t = view.target; if (!m || !t) return;
+      try { await DB.delMsg(t.kind, m); onMsgGone(t.kind, id); status("message deleted"); }
+      catch (e) { fail(e); }
     }
     function renderPins() {
       const pinned = [...chat.data.values()].filter((m) => m.pinned_at).sort((a, b) => (a.pinned_at < b.pinned_at ? 1 : -1));
@@ -2329,17 +2741,73 @@
           Object.assign(extra, { file_path: path, file_name: (f.name || "file").slice(0, 200), file_size: f.size, file_type: f.type || null });
         }
         const m = target.kind === "dm" ? await DB.sendDm(target.id, body, extra) : await DB.sendChan(target.id, body, extra);
-        clearReply(); setPending(null);
+        clearReply(); setPending(null); closePop();
+        await ensureNames(mentionedNames(body)).catch(() => {});
         if (view.target === target) addMsg(m);
         if (target.kind === "dm") { view.partners.set(target.id, m.created_at); renderPartners(); }
       } catch (e) { say.value = body; fail(e); }
       finally { sendBtn.classList.remove("busy"); sendBtn.textContent = "send"; say.focus(); }
     }
     say.addEventListener("keydown", (e) => {
+      if (!pop.hidden) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          mp.index = (mp.index + (e.key === "ArrowDown" ? 1 : -1) + mp.items.length) % mp.items.length;
+          return renderPop();
+        }
+        if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); return pickMention(mp.index); }
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return closePop(); }
+      }
       if (e.key === "Enter") { e.preventDefault(); sendMsg(); }
       else if (e.key === "Escape" && (chat.reply || chat.file)) { e.stopPropagation(); clearReply(); setPending(null); }
     });
     sendBtn.addEventListener("click", sendMsg);
+
+    // Typing @ suggests people in this chat
+    const pop = $("#mention-pop");
+    const mp = { items: [], index: 0, start: -1 };
+    function candidates(prefix) {
+      const t = view.target; if (!t) return [];
+      let ids = [];
+      if (t.kind === "chan") { const s = satOfChan(t.id); ids = s ? [...s.members.keys()] : []; }
+      else ids = [t.id];
+      return ids.filter((id) => id !== state.me.id).map((id) => people.get(id))
+        .filter((p) => p && p.username.startsWith(prefix))
+        .sort((a, b) => a.username.localeCompare(b.username)).slice(0, 6);
+    }
+    function updateMentionPop() {
+      const caret = say.selectionStart;
+      const m = say.value.slice(0, caret).match(/(^|[^\w@])@([a-z0-9_]{0,20})$/i);
+      if (!m) return closePop();
+      mp.start = caret - m[2].length - 1;
+      mp.items = candidates(m[2].toLowerCase());
+      if (!mp.items.length) return closePop();
+      mp.index = Math.min(mp.index, mp.items.length - 1);
+      renderPop();
+    }
+    function renderPop() {
+      pop.textContent = "";
+      mp.items.forEach((p, i) => {
+        const li = make("li"); const b = make("button"); b.type = "button";
+        b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(i === mp.index));
+        b.append(make("span", "at", "@"), nameTag(p.id));
+        b.addEventListener("mousedown", (e) => { e.preventDefault(); pickMention(i); });
+        li.append(b); pop.append(li);
+      });
+      pop.hidden = false;
+    }
+    function closePop() { pop.hidden = true; mp.items = []; mp.index = 0; }
+    function pickMention(i) {
+      const p = mp.items[i]; if (!p) return;
+      const caret = say.selectionStart, v = say.value;
+      say.value = v.slice(0, mp.start) + "@" + p.username + " " + v.slice(caret);
+      const pos = mp.start + p.username.length + 2;
+      say.setSelectionRange(pos, pos);
+      closePop(); say.focus();
+    }
+    say.addEventListener("input", updateMentionPop);
+    say.addEventListener("click", updateMentionPop);
+    say.addEventListener("blur", () => setTimeout(closePop, 120));
 
     async function onDm(m) {
       if (!state.me) return;
@@ -2347,6 +2815,7 @@
       if (m.sender !== me && m.recipient !== me) return;
       const other = m.sender === me ? m.recipient : m.sender;
       await ensurePeople([other]).catch(() => {});
+      await ensureNames(mentionedNames(m.body)).catch(() => {});
       view.partners.set(other, m.created_at);
       if (view.target && view.target.kind === "dm" && view.target.id === other) addMsg(m);
       else if (m.sender !== me) { view.unreadDm.add(other); status("new message from @" + nameOf(other)); }
@@ -2357,9 +2826,15 @@
       if (!state.me) return;
       const s = satOfChan(m.channel_id); if (!s) return;
       await ensurePeople([m.author]).catch(() => {});
+      await ensureNames(mentionedNames(m.body)).catch(() => {});
       if (view.target && view.target.kind === "chan" && view.target.id === m.channel_id) return addMsg(m);
       if (m.author === state.me.id) return;
       view.unreadChan.add(m.channel_id);
+      if (mentionsMe(m)) {
+        view.mentionChan.add(m.channel_id);
+        const c = s.channels.get(m.channel_id);
+        status("@" + nameOf(m.author) + " mentioned you in #" + (c ? c.name : "a channel") + " · " + s.name);
+      }
       renderSatPanel();
       renderRail();
     }
@@ -2377,7 +2852,7 @@
 
     function boot() {
       setMode(state.recovering ? "recovery" : "create");
-      log("arcero comms 0.4", "dim");
+      log("arcero comms 0.6", "dim");
       if (demo) {
         linkStatus(false, "demo");
         if (linked && !window.supabase) log("couldn't reach supabase. running as a demo, nothing leaves this browser.", "err");
