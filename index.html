@@ -818,6 +818,63 @@
   }
 
   /* =========================================================
+     LICENCE: header tab, details box and the after-login ask
+     ========================================================= */
+  .lic-btn {
+    flex: none;
+    height: 32px; margin-block: -8px; padding: 0 13px 0 11px;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid #3a3a3a; border-radius: 999px;
+    background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .lic-btn:hover, .lic-btn[aria-expanded="true"] { border-color: var(--fg); color: var(--fg); }
+  .lic-btn.none { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .lic-btn .lic-dot { width: 7px; height: 7px; border: 1px solid currentColor; }
+  .lic-btn.active { color: var(--fg); border-color: #5a5a5a; }
+  .lic-btn.active .lic-dot { background: var(--fg); border-color: var(--fg); box-shadow: 0 0 8px rgba(255, 255, 255, .55); }
+  .lic-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+  .lic-pop {
+    position: fixed; z-index: 50;
+    width: 350px; max-width: calc(100vw - 24px);
+    padding: 16px 20px 16px;
+    background: var(--bg);
+    border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .7);
+  }
+  .lic-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .lic-head h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5a5a5a; }
+  .lic-head .icon-btn { position: static; }
+  .lic-rows { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 9px 12px; margin: 0 0 12px; font-size: 14px; align-items: baseline; }
+  .lic-rows dt { font-size: 13px; color: var(--muted); }
+  .lic-rows dd { margin: 0; }
+  .lic-type { display: inline-block; padding: 2px 8px; border: 1px solid var(--fg); border-radius: 5px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .lic-state::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; vertical-align: 1px; background: var(--fg); box-shadow: 0 0 8px rgba(255, 255, 255, .55); }
+  .lic-state.off { color: var(--muted); }
+  .lic-state.off::before { background: transparent; border: 1px solid var(--muted); box-shadow: none; }
+  .lic-none { margin: 0 0 8px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .lic-pop .set-hint, .lic-card .set-hint { min-height: 0; }
+
+  .lic-modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .8); }
+  .lic-card {
+    width: 460px; max-width: 100%;
+    padding: 24px 24px 20px;
+    background: var(--bg);
+    border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .7);
+    animation: snap-in .15s steps(3);
+  }
+  .lic-card-top { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 14px; }
+  .lic-card .bubble { margin: 0 0 10px; min-height: 0; }
+  .lic-card .set-row .line-input, .lic-pop .set-row .line-input { font-size: 15px; letter-spacing: .04em; }
+  .lic-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 14px; }
+  @media (max-width: 520px) { .lic-btn.none #lic-label { display: none; } .lic-btn.none { padding: 0 10px; } }
+  @media (prefers-reduced-motion: reduce) { .lic-card { animation: none; } }
+
+  /* =========================================================
      HELP: T1CK panel, FAQ and guided tour
      ========================================================= */
   .t1ck { display: block; image-rendering: pixelated; image-rendering: crisp-edges; flex: none; }
@@ -994,6 +1051,7 @@
     </a>
     <div class="header-right">
       <span class="product" id="product-name">Untitled Tool</span>
+      <button class="lic-btn none" id="lic-btn" type="button" aria-expanded="false" aria-controls="lic-pop" title="Your licence" hidden><span class="lic-dot" aria-hidden="true"></span><span id="lic-label">no licence</span></button>
       <button class="help-btn" id="help-btn" type="button" aria-label="Help" aria-expanded="false" aria-controls="help" title="Help (?)">?</button>
     </div>
   </header>
@@ -1193,6 +1251,28 @@
     <div class="help-foot">Press <kbd>?</kbd> any time to open or close help.</div>
   </div>
 
+  <!-- ===== Licence: details from the header tab ===== -->
+  <div class="lic-pop" id="lic-pop" role="dialog" aria-labelledby="lic-title" hidden>
+    <div class="lic-head"><h2 id="lic-title">licence</h2><button class="icon-btn" id="lic-close" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div id="lic-info"></div>
+    <div class="set-row"><input class="line-input" id="lic-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="paste a licence code, then enter" aria-label="Licence code"></div>
+    <p class="set-hint" id="lic-note"></p>
+  </div>
+
+  <!-- ===== Licence: asked once after logging in ===== -->
+  <div class="lic-modal" id="lic-modal" hidden>
+    <div class="lic-card" role="dialog" aria-labelledby="lic-m-title">
+      <h2 class="sr-only" id="lic-m-title">Activate a licence</h2>
+      <div class="lic-card-top"><canvas class="t1ck" id="lic-t1ck" aria-hidden="true"></canvas><div class="bubble"><p id="lic-say" aria-live="polite"></p></div></div>
+      <div class="set-row"><input class="line-input" id="lic-m-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="paste your licence code" aria-label="Licence code"></div>
+      <p class="set-hint" id="lic-m-note"></p>
+      <div class="lic-actions">
+        <button class="link" id="lic-skip" type="button">not now</button>
+        <button class="btn btn-primary run" id="lic-go" type="button"><span>activate</span><span class="key" id="lic-key" aria-hidden="true"><svg viewBox="0 0 1024 1280"><rect class="cap" width="1024" height="803" fill="currentColor"/><rect y="1024" width="1024" height="256" fill="currentColor"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== First-visit nudge ===== -->
   <div class="nudge" id="nudge" hidden>
     <canvas class="t1ck" id="nudge-t1ck" aria-hidden="true"></canvas>
@@ -1304,6 +1384,7 @@
           { target: "#attach", title: "Send a file", text: "Click this to attach a file, or just drop one onto the chat. Images show up as pictures." },
           { target: "#msgs-scroll", title: "Reply and pin", text: "Hover over a message, or tap it on a phone, to reply to it or pin it. Pinned messages collect in a bar at the top." },
           { target: "#msgs-scroll", title: "Edit and delete", text: "Your own messages also have edit and delete. Edited ones show (edited) so everyone knows." },
+          { target: "#lic-btn", title: "Your licence", text: "This tab shows your licence type. Click it to see if it's active and how long is left, or to paste a new code." },
           { target: "#me-btn", title: "You", text: "Click your initial to change your colour or log out." },
           { target: "#help-btn", title: "Me, any time", text: "Press ? or click this whenever you need me." },
         ],
@@ -1328,6 +1409,9 @@
       { q: "Can I change my colour later?", a: "Yes. Click your initial at the bottom of the rail and pick a new colour. It saves straight away." },
       { q: "Do I need to confirm my email?", a: "Yes. After you create an account, open the link we email you, then log in. Check spam if it doesn't turn up in a minute or two." },
       { q: "I forgot my password.", a: "Open forgot password, type your email and press send. Open the link we email you, and the console will ask for a new password." },
+      { q: "What's a licence?", a: "A code that switches on your Arcero plan. After you log in, T1CK asks for it, or you can add it any time from the licence tab at the top right." },
+      { q: "How do I check my licence?", a: "Click the licence tab next to the ? at the top right. It shows the type, whether it's active and how long is left." },
+      { q: "Do I need a licence to use Comms?", a: "No. You can skip it with not now and add one later from the licence tab." },
       { q: "It says demo. What does that mean?", a: "The page couldn't reach the Arcero Comms server, so it's running a pretend version that lives only in your browser." },
     ],
   };
@@ -1521,6 +1605,8 @@
       async profile(id) { return q(sb.from("comms_profiles").select(PCOLS).eq("id", id).maybeSingle()); },
       async people(ids) { return q(sb.from("comms_profiles").select(PCOLS).in("id", ids)); },
       async peopleByNames(names) { return q(sb.from("comms_profiles").select(PCOLS).in("username", names)); },
+      async myLicense() { return q(sb.from("comms_user_licenses").select("type, label, activated_at, expires_at").eq("user_id", state.me.id).maybeSingle()); },
+      async redeemLicense(code) { return q(sb.rpc("comms_redeem_license", { code })); },
       async byName(name) { return q(sb.from("comms_profiles").select(PCOLS).eq("username", name).maybeSingle()); },
       async setColour(hex) { await q(sb.from("comms_profiles").update({ colour: hex }).eq("id", state.me.id)); },
       // Direct
@@ -1649,6 +1735,14 @@
         async profile(id) { return pick(read().users[id]); },
         async people(ids) { const d = read(); return ids.map((i) => pick(d.users[i])).filter(Boolean); },
         async peopleByNames(names) { return Object.values(read().users).filter((u) => names.includes(u.username)).map(pick); },
+        async myLicense() { return (read().licenses || {})[mine()] || null; },
+        async redeemLicense(code) {
+          await wait(350);
+          if (String(code).replace(/\s/g, "").toUpperCase() !== "0000-TUNG-0000-SAHUR") throw new Error("that licence code isn't valid");
+          const d = read(); d.licenses = d.licenses || {};
+          const l = { type: "admin", label: "Admin", activated_at: now(), expires_at: null };
+          d.licenses[mine()] = l; write(d); return l;
+        },
         async byName(name) { return pick(Object.values(read().users).find((u) => u.username === name)); },
         async setColour(hex) { const d = read(); d.users[mine()].colour = hex; write(d); },
         async dmIndex() { return read().dms.filter((m) => m.sender === mine() || m.recipient === mine()).reverse(); },
@@ -1939,6 +2033,7 @@
       } catch (e) { fail(e); }
       renderRail();
       openDirect();
+      loadLicense();
     }
 
     async function loadSatDetails(sats) {
@@ -1962,6 +2057,7 @@
     }
 
     function signedOut() {
+      lic.cur = null; closeLicPop(); $("#lic-modal").hidden = true; paintLicense();
       if (view.unsub) view.unsub();
       Object.assign(view, blank());
       people.clear();
@@ -2547,6 +2643,130 @@
       }
     }
 
+    // ---------- Licence ----------
+    const lic = { cur: null, mascot: null };
+    const LATER = "arcero.comms.licence-later";
+    const licBtn = $("#lic-btn"), licPop = $("#lic-pop"), licModal = $("#lic-modal");
+    const licActive = (l) => !!l && (!l.expires_at || new Date(l.expires_at) > new Date());
+    function timeLeft(l) {
+      if (!l.expires_at) return "forever";
+      const ms = new Date(l.expires_at) - Date.now();
+      if (ms <= 0) return "expired";
+      const d = Math.floor(ms / 86400000);
+      if (d >= 1) return d + (d === 1 ? " day" : " days");
+      const h = Math.max(1, Math.floor(ms / 3600000));
+      return h + (h === 1 ? " hour" : " hours");
+    }
+    const longDate = (iso) => { const d = new Date(iso); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); };
+
+    async function loadLicense() {
+      try { lic.cur = await DB.myLicense(); } catch (e) { console.warn(e); lic.cur = null; }
+      paintLicense();
+      if (!licActive(lic.cur)) askForLicense();
+    }
+    function paintLicense() {
+      licBtn.hidden = !state.me;
+      const l = lic.cur, on = licActive(l);
+      licBtn.classList.toggle("active", on);
+      licBtn.classList.toggle("none", !l);
+      $("#lic-label").textContent = !l ? "no licence" : on ? l.label : "expired";
+      licBtn.title = !l ? "No licence yet" : l.label + " licence · " + (on ? timeLeft(l) + (l.expires_at ? " left" : "") : "expired");
+      const box = $("#lic-info"); box.textContent = "";
+      if (!l) {
+        box.append(make("p", "lic-none", "no licence on this account yet. paste a code below to activate one."));
+        return;
+      }
+      const dl = make("dl", "lic-rows");
+      const row = (k, v) => { dl.append(make("dt", null, k)); const dd = make("dd"); typeof v === "string" ? (dd.textContent = v) : dd.append(v); dl.append(dd); };
+      row("type", make("span", "lic-type", l.label));
+      row("status", make("span", "lic-state" + (on ? "" : " off"), on ? "active" : "expired"));
+      row("time left", on ? timeLeft(l) : "none");
+      row("since", longDate(l.activated_at));
+      if (l.expires_at) row(on ? "ends" : "ended", longDate(l.expires_at));
+      box.append(dl);
+    }
+
+    async function redeem(code, note, onDone) {
+      code = code.trim();
+      if (!code) return;
+      note("checking…", false);
+      try {
+        const l = await DB.redeemLicense(code);
+        lic.cur = l; paintLicense();
+        note("", false);
+        status(l.label + " licence active");
+        onDone && onDone(l);
+        return true;
+      } catch (e) {
+        const m = String((e && e.message) || e).toLowerCase();
+        note(/could not find|does not exist|schema cache/.test(m) ? "licences aren't switched on yet. try again soon." : m, true);
+        return false;
+      }
+    }
+
+    // Header tab
+    function openLicPop() {
+      paintLicense();
+      licPop.hidden = false;
+      const h = document.querySelector("header").getBoundingClientRect(), b = licBtn.getBoundingClientRect();
+      licPop.style.top = Math.round(h.bottom + 12) + "px";
+      licPop.style.right = Math.round(Math.max(12, innerWidth - b.right)) + "px";
+      licBtn.setAttribute("aria-expanded", "true");
+      $("#lic-note").textContent = "";
+    }
+    function closeLicPop() { licPop.hidden = true; licBtn.setAttribute("aria-expanded", "false"); }
+    licBtn.addEventListener("click", () => (licPop.hidden ? openLicPop() : closeLicPop()));
+    $("#lic-close").addEventListener("click", closeLicPop);
+    document.addEventListener("pointerdown", (e) => { if (!licPop.hidden && !e.target.closest("#lic-pop, #lic-btn")) closeLicPop(); });
+    $("#lic-input").addEventListener("keydown", async (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); return closeLicPop(); }
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const inp = e.target, note = $("#lic-note");
+      inp.disabled = true;
+      const ok = await redeem(inp.value, (t, bad) => { note.textContent = t; note.style.color = bad ? "var(--fg)" : ""; });
+      inp.disabled = false;
+      if (ok) inp.value = ""; else inp.focus();
+    });
+
+    // After logging in: T1CK asks once per visit
+    function licSay(text, art) {
+      $("#lic-say").textContent = text;
+      if (lic.mascot) lic.mascot.jump(art);
+    }
+    function askForLicense() {
+      try { if (sessionStorage.getItem(LATER)) return; } catch (e) {}
+      if (!lic.mascot && window.ArceroHelp && ArceroHelp.mascot) lic.mascot = ArceroHelp.mascot($("#lic-t1ck"), 3);
+      licModal.hidden = false;
+      $("#lic-m-input").value = ""; $("#lic-m-note").textContent = "";
+      licSay("hi " + state.me.username + ". do you have an arcero licence? paste it here to switch it on.", "ASK");
+      setTimeout(() => $("#lic-m-input").focus(), 50);
+    }
+    function laterLicense() {
+      try { sessionStorage.setItem(LATER, "1"); } catch (e) {}
+      licModal.hidden = true;
+      status("you can add a licence any time from the tab at the top");
+    }
+    async function activateFromModal() {
+      pressKey($("#lic-key"));
+      const inp = $("#lic-m-input"), note = $("#lic-m-note");
+      if (!inp.value.trim()) { licSay("paste your licence code in the line below first.", "BANG"); return inp.focus(); }
+      inp.disabled = true;
+      const ok = await redeem(inp.value, (t, bad) => { note.textContent = t; note.style.color = bad ? "var(--fg)" : ""; }, (l) => {
+        licSay("you're in. " + l.label.toLowerCase() + " licence, active " + (l.expires_at ? "for " + timeLeft(l) : "forever") + ".", "CHECK");
+        setTimeout(() => { licModal.hidden = true; }, 1600);
+      });
+      inp.disabled = false;
+      if (!ok) { licSay("hmm, that one didn't work. check the code and try again.", "BANG"); inp.focus(); inp.select(); }
+    }
+    $("#lic-go").addEventListener("click", activateFromModal);
+    $("#lic-skip").addEventListener("click", laterLicense);
+    $("#lic-m-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); activateFromModal(); }
+      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); laterLicense(); }
+    });
+    setInterval(() => { if (state.me && lic.cur) paintLicense(); }, 60000);
+
     // ---------- Chat (direct messages and satellite channels) ----------
     const msgs = $("#msgs"), msgsScroll = $("#msgs-scroll"), say = $("#say-input");
     const ICON = {
@@ -3031,7 +3251,7 @@
 
     function boot() {
       setMode(state.recovering ? "recovery" : "create");
-      log("arcero comms 0.7", "dim");
+      log("arcero comms 0.8", "dim");
       if (demo) {
         linkStatus(false, "demo");
         if (linked && !window.supabase) log("couldn't reach supabase. running as a demo, nothing leaves this browser.", "err");
