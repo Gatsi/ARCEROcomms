@@ -409,6 +409,16 @@
   .rail-btn .dot { position: absolute; top: -3px; right: 6px; width: 10px; height: 10px; background: var(--fg); border: 2px solid #050505; }
   .rail-sep { flex: none; width: 52px; height: 1px; margin: 8px 0 0; background: #3a3a3a; }
   .rail-label { flex: none; margin: 0 0 -2px; font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #5a5a5a; }
+  .rail-btn.sat .tile {
+    color: var(--sc, var(--fg));
+    border-color: color-mix(in srgb, var(--sc, #fff) 45%, #333);
+    background: color-mix(in srgb, var(--sc, #fff) 8%, #0e0e0e);
+  }
+  .rail-btn.sat:hover .tile { border-color: var(--sc, var(--fg)); background: color-mix(in srgb, var(--sc, #fff) 14%, #0e0e0e); }
+  .rail-btn.sat[aria-current="true"] .tile { background: var(--sc, var(--fg)); color: var(--bg); border-color: var(--sc, var(--fg)); }
+  .rail-btn.sat[aria-current="true"]::before { background: var(--sc, var(--fg)); }
+  #panel-sat .chan[aria-current="true"]::before { background: var(--sc, var(--fg)); }
+  #sat-new-colour, .set-sec .swatches { grid-column: auto; padding: 2px 0; }
   .rail-sats { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .rail-add .tile { border-style: dashed; background: transparent; color: var(--muted); font-size: 20px; font-weight: 400; }
   .rail-grow { flex: 1; }
@@ -527,12 +537,18 @@
   .main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
   .main-head {
     flex: none;
-    display: flex; align-items: baseline; gap: 12px;
-    padding: 14px 24px;
-    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 24px 12px;
+    border-bottom: 2px solid var(--hc, var(--fg));
   }
-  .main-title { display: flex; align-items: baseline; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .mh-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .main-title { display: flex; align-items: baseline; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; }
   .main-title .pre { color: #555; margin-right: 4px; }
+  .main-sub:empty { display: none; }
+  .mh-people { flex: none; display: flex; align-items: center; }
+  .mh-people .av { margin-left: -6px; box-shadow: 0 0 0 2px var(--bg); }
+  .mh-people .av:first-child { margin-left: 0; }
+  .mh-more { margin-left: 8px; font-size: 12px; color: var(--muted); }
   .main-sub { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .main-head.global { align-items: center; padding-block: 16px; border-bottom: 2px solid var(--fg); }
   .main-head.global .main-title { align-items: center; gap: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
@@ -542,11 +558,58 @@
   .scroll { flex: 1; min-height: 0; overflow-y: auto; }
   .empty-line { margin: 0; padding: 20px 24px; font-size: 13px; color: var(--muted); }
 
+  /* Signed in: the console fills everything under the header */
+  body.in-app { height: 100vh; height: 100dvh; overflow: hidden; }
+  body.in-app header { margin-bottom: 0; max-width: none; padding-left: 20px; padding-right: 20px; }
+  body.in-app footer { display: none; }
+  body.in-app .workspace { padding: 0; min-height: 0; }
+  body.in-app .console.in { max-width: none; height: auto; flex: 1; align-self: stretch; margin: 0; border: 0; border-radius: 0; }
+
+  /* Status line along the bottom */
+  .con-foot {
+    flex: none;
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 6px 18px;
+    border-top: 1px solid var(--line);
+    font-size: 11px; color: #5a5a5a; letter-spacing: .02em;
+    white-space: nowrap; overflow: hidden;
+  }
+  .con-foot span:first-child { overflow: hidden; text-overflow: ellipsis; }
+
+  /* Avatars: a square with the first letter, in that person's colour */
+  .av {
+    flex: none;
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--uc, #fff) 40%, transparent);
+    background: color-mix(in srgb, var(--uc, #fff) 12%, #000);
+    color: var(--uc, #fff);
+    font-size: 14px; font-weight: 600; line-height: 1;
+    user-select: none;
+  }
+  .av.sm { width: 26px; height: 26px; border-radius: 7px; font-size: 11px; }
+
+  /* T1CK in empty places */
+  .empty-state { margin: auto; display: flex; align-items: flex-end; gap: 16px; padding: 32px 24px; max-width: 460px; }
+  .empty-state .say-bubble {
+    position: relative; margin-bottom: 12px; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 12px;
+    font-size: 14px; line-height: 1.5; color: #cfcfcf;
+  }
+  .empty-state .say-bubble::before {
+    content: ""; position: absolute; left: -6px; bottom: 16px; width: 10px; height: 10px;
+    background: var(--bg); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    transform: rotate(45deg);
+  }
+  #hint-pane { justify-content: center; }
+  .msgs .empty-state { margin: 48px auto; }
+
   /* Satellite logo (same as the Arcero site), drifting with its signal pulsing */
   .sat-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .sat-logo { width: 30px; height: 30px; flex: none; overflow: visible; }
-  .sat-logo .cm-solid { fill: var(--fg); }
-  .sat-logo .cm-wave { fill: none; stroke: var(--fg); stroke-width: 12; stroke-linecap: round; animation: cmPing 2.8s cubic-bezier(.37, 0, .63, 1) infinite; }
+  .sat-logo .cm-solid { fill: var(--sc, var(--fg)); }
+  .sat-logo .cm-wave { fill: none; stroke: var(--sc, var(--fg)); stroke-width: 12; stroke-linecap: round; animation: cmPing 2.8s cubic-bezier(.37, 0, .63, 1) infinite; }
   .sat-logo .cm-sat { animation: cmDrift 6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 100px; }
   @keyframes cmPing { 0%, 100% { opacity: .3; } 35%, 65% { opacity: 1; } }
   @keyframes cmDrift { 50% { transform: translateY(-4px) rotate(-3deg); } }
@@ -557,18 +620,28 @@
   .msgs { padding: 14px 24px; display: flex; flex-direction: column; gap: 1px; }
   .msg {
     position: relative;
-    display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: baseline;
-    margin: 0 -10px; padding: 5px 10px;
+    display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start;
+    margin: 0 -10px; padding: 6px 10px;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 14px; line-height: 1.5;
   }
+  .msg.head { margin-top: 8px; }
+  .day + .msg.head { margin-top: 0; }
+  .msg.grouped { padding-top: 1px; padding-bottom: 1px; }
+  .msg-gutter { display: flex; justify-content: center; }
+  .msg.grouped .msg-gutter time { opacity: 0; font-size: 10px; color: #5a5a5a; line-height: 21px; }
+  .msg.grouped:hover .msg-gutter time, .msg.grouped.focus .msg-gutter time { opacity: 1; }
+  .msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 1px; }
+  .msg-head time { font-size: 11px; color: #5a5a5a; }
+  .msg.arrive { animation: arrive .2s steps(4); }
+  @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
   .msg:hover, .msg.focus { background: #0b0b0b; }
   .msg.pinned { box-shadow: inset 2px 0 0 #5a5a5a; }
   .msg.flash { animation: flash 1.4s steps(7); }
   @keyframes flash { 0%, 60% { background: #1f1f1f; } }
   .msg time { font-size: 12px; color: #4a4a4a; }
   .msg-main { min-width: 0; }
-  .msg-line .uname { margin-right: 10px; }
+  .msg-line:empty { display: none; }
   .msg-body { color: #e6e6e6; white-space: pre-wrap; overflow-wrap: anywhere; }
   .edited { margin-left: 6px; font-size: 11px; color: #5a5a5a; }
   .msg-edit { margin-top: 4px; }
@@ -681,6 +754,17 @@
   .say .prompt { color: #333; font-weight: 600; font-size: 14px; }
   .say:focus-within .prompt { color: var(--fg); }
   .say .btn { padding: 8px 14px; font-size: 13px; }
+  .say .send { gap: 8px; }
+  .say-field { position: relative; min-width: 0; display: block; }
+  .say-field .line-input { width: 100%; }
+  .say-cur {
+    position: absolute; left: 0; top: 50%;
+    width: 8px; height: 17px; margin-top: -9px;
+    background: #3a3a3a; pointer-events: none;
+  }
+  .say-field:focus-within .say-cur { background: var(--fg); animation: blink 1.06s steps(1) infinite; }
+  .say-field.has-text .say-cur { display: none; }
+  .say-field:not(.has-text) .line-input { text-indent: 14px; caret-color: transparent; }
   .attach {
     width: 34px; height: 34px;
     display: grid; place-items: center;
@@ -702,7 +786,8 @@
   .drop svg { width: 30px; height: 30px; }
 
   @media (max-width: 760px) {
-    .console.in { height: calc(100vh - 150px); min-height: 480px; }
+    .mh-people .av:nth-child(n+4) { display: none; }
+    .main-title { font-size: 17px; }
     .app, .app.is-global { grid-template-columns: 68px minmax(0, 1fr); }
     .rail-btn { width: 60px; }
     .rail-btn[aria-current="true"]::before { left: -4px; }
@@ -711,6 +796,7 @@
     .app:not(.is-global) .back { display: inline; }
     .me-pop { left: 76px; }
     .main-head, .msgs, .say, .pins-btn, .settings { padding-left: 16px; padding-right: 16px; }
+    .con-foot { padding-left: 12px; padding-right: 12px; }
     .set-chan { grid-template-columns: 14px 10px minmax(0, 1fr) auto; }
     .set-chan .topic, .set-chan .topic-text { grid-column: 3 / -1; }
     .reply-bar, .file-chip { margin-left: 16px; margin-right: 16px; }
@@ -727,7 +813,7 @@
     .con-status { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cur, .con-link.wait i, .sat-logo .cm-wave, .sat-logo .cm-sat { animation: none; }
+    .cur, .con-link.wait i, .sat-logo .cm-wave, .sat-logo .cm-sat, .say-cur, .msg.arrive { animation: none !important; }
     .msg.flash { animation: none; }
   }
 
@@ -1024,6 +1110,7 @@
               <div class="new-sat">
                 <p>A satellite is a group chat with its own channels, for a team, a project or a client.</p>
                 <div class="cmt-in"><input class="line-input" id="sat-name" type="text" maxlength="40" placeholder="satellite name" aria-label="Satellite name"></div>
+                <div class="swatches" id="sat-new-colour" role="radiogroup" aria-label="Satellite colour"></div>
                 <p class="side-note" id="sat-name-note"></p>
                 <div><button class="btn btn-primary" id="sat-create" type="button">create satellite</button></div>
               </div>
@@ -1034,8 +1121,8 @@
         <section class="main" id="main">
           <div class="main-head" id="main-head">
             <button class="back" id="back" type="button" aria-label="Back">‹</button>
-            <span class="main-title" id="main-title"></span>
-            <span class="main-sub" id="main-sub"></span>
+            <div class="mh-text"><span class="main-title" id="main-title"></span><span class="main-sub" id="main-sub"></span></div>
+            <div class="mh-people" id="mh-people"></div>
           </div>
 
           <div class="pane" id="chat-pane" hidden>
@@ -1058,17 +1145,21 @@
               <div class="say">
                 <label class="attach" id="attach" title="Attach a file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><input id="file-input" type="file" aria-label="Attach a file"></label>
                 <span class="prompt" aria-hidden="true">&gt;</span>
-                <input class="line-input" id="say-input" type="text" maxlength="2000" autocomplete="off" placeholder="message" aria-label="Message">
-                <button class="btn btn-primary" id="say-send" type="button">send</button>
+                <span class="say-field" id="say-field">
+                  <input class="line-input" id="say-input" type="text" maxlength="2000" autocomplete="off" placeholder="message" aria-label="Message">
+                  <span class="say-cur" aria-hidden="true"></span>
+                </span>
+                <button class="btn btn-primary send" id="say-send" type="button"><span id="send-text">send</span><span class="key" id="send-key" aria-hidden="true"><svg viewBox="0 0 1024 1280"><rect class="cap" width="1024" height="803" fill="currentColor"/><rect y="1024" width="1024" height="256" fill="currentColor"/></svg></span></button>
               </div>
             </div>
           </div>
 
           <div class="pane" id="settings-pane" hidden><div class="scroll"><div class="settings" id="settings"></div></div></div>
 
-          <div class="pane" id="hint-pane" hidden><p class="empty-line" id="hint-text"></p></div>
+          <div class="pane" id="hint-pane" hidden></div>
         </section>
       </div>
+      <div class="con-foot" id="con-foot" hidden><span id="foot-path"></span><span id="foot-right"></span></div>
     </section>
   </main>
 
@@ -1459,11 +1550,11 @@
       async addComment(post_id, body) { return q(sb.from("comms_comments").insert({ post_id, body }).select().single()); },
       async delComment(id) { await q(sb.from("comms_comments").delete().eq("id", id)); },
       // Satellites
-      async sats() { return q(sb.from("comms_satellites").select("id, name, owner, created_at").order("created_at")); },
-      async satById(id) { return q(sb.from("comms_satellites").select("id, name, owner, created_at").eq("id", id).maybeSingle()); },
+      async sats() { return q(sb.from("comms_satellites").select("id, name, owner, colour, created_at").order("created_at")); },
+      async satById(id) { return q(sb.from("comms_satellites").select("id, name, owner, colour, created_at").eq("id", id).maybeSingle()); },
       async satChannels(ids) { return ids.length ? q(sb.from("comms_channels").select("*").in("satellite_id", ids).order("created_at")) : []; },
       async satMembers(ids) { return ids.length ? q(sb.from("comms_sat_members").select("satellite_id, user_id, role").in("satellite_id", ids)) : []; },
-      async createSat(name) { return q(sb.from("comms_satellites").insert({ name }).select("id, name, owner, created_at").single()); },
+      async createSat(name, colour) { return q(sb.from("comms_satellites").insert({ name, colour }).select("id, name, owner, colour, created_at").single()); },
       async deleteSat(id) { await q(sb.from("comms_satellites").delete().eq("id", id)); },
       async addChannel(satellite_id, name) { return q(sb.from("comms_channels").insert({ satellite_id, name }).select().single()); },
       async delChannel(id) { await q(sb.from("comms_channels").delete().eq("id", id)); },
@@ -1479,7 +1570,7 @@
         if (m.file_path) { try { await sb.storage.from("comms-files").remove([m.file_path]); } catch (e) { console.warn(e); } }
         await q(sb.from(MT(kind)).delete().eq("id", m.id));
       },
-      async renameSat(id, name) { return q(sb.from("comms_satellites").update({ name }).eq("id", id).select("id, name, owner, created_at").single()); },
+      async updateSat(id, fields) { return q(sb.from("comms_satellites").update(fields).eq("id", id).select("id, name, owner, colour, created_at").single()); },
       async editChannel(id, fields) { return q(sb.from("comms_channels").update(fields).eq("id", id).select().single()); },
       async setRole(satellite_id, user_id, role) { return q(sb.from("comms_sat_members").update({ role }).eq("satellite_id", satellite_id).eq("user_id", user_id).select().single()); },
       async transferSat(sat, user_id) { await q(sb.rpc("comms_transfer_satellite", { sat, new_owner: user_id })); },
@@ -1515,7 +1606,7 @@
     };
 
     const Demo = (() => {
-      const K = "arcero.comms.demo.v5";
+      const K = "arcero.comms.demo.v6";
       const now = () => new Date().toISOString();
       function seed() {
         const d = { seq: 100, users: {}, dms: [], posts: [], comments: [], sats: [], members: [], channels: [], cmsgs: [], me: null };
@@ -1523,7 +1614,7 @@
         d.users["demo-t1ck"] = { id: "demo-t1ck", email: "t1ck@demo.arcero", username: "t1ck", colour: "#FFFFFF", is_admin: false };
         d.posts.push({ id: 1, author: "demo-gabriel", body: "Welcome to Arcero Comms.\nThis is the global channel. New Arcero tools and updates get posted here first. Comment below and say hi.", image_url: null, created_at: now() });
         d.comments.push({ id: 2, post_id: 1, author: "demo-t1ck", body: "first!", created_at: now() });
-        d.sats.push({ id: 3, name: "Arcero HQ", owner: "demo-gabriel", created_at: now() });
+        d.sats.push({ id: 3, name: "Arcero HQ", colour: "#7ED8FF", owner: "demo-gabriel", created_at: now() });
         d.members.push({ satellite_id: 3, user_id: "demo-gabriel", role: "owner" }, { satellite_id: 3, user_id: "demo-t1ck", role: "member" });
         d.channels.push({ id: 4, satellite_id: 3, name: "general", topic: "", created_at: now() }, { id: 5, satellite_id: 3, name: "releases", topic: "new versions of the arcero tools", created_at: now() });
         d.cmsgs.push({ id: 6, channel_id: 4, author: "demo-t1ck", body: "beep. this is a satellite channel.", created_at: now() });
@@ -1586,8 +1677,8 @@
         async satById(id) { return read().sats.find((s) => s.id === id) || null; },
         async satChannels(ids) { return read().channels.filter((c) => ids.includes(c.satellite_id)); },
         async satMembers(ids) { return read().members.filter((m) => ids.includes(m.satellite_id)); },
-        async createSat(name) {
-          const d = read(); const s = { id: d.seq++, name, owner: mine(), created_at: now() };
+        async createSat(name, colour) {
+          const d = read(); const s = { id: d.seq++, name, colour: colour || "#FFFFFF", owner: mine(), created_at: now() };
           d.sats.push(s);
           d.members.push({ satellite_id: s.id, user_id: mine(), role: "owner" });
           d.channels.push({ id: d.seq++, satellite_id: s.id, name: "general", created_at: now() });
@@ -1622,7 +1713,7 @@
           if (m.file_path && d.files) delete d.files[m.file_path];
           write(d);
         },
-        async renameSat(id, name) { const d = read(); const s = d.sats.find((x) => x.id === id); s.name = name; write(d); return Object.assign({}, s); },
+        async updateSat(id, fields) { const d = read(); const s = d.sats.find((x) => x.id === id); Object.assign(s, fields); write(d); return Object.assign({}, s); },
         async editChannel(id, fields) { const d = read(); const c = d.channels.find((x) => x.id === id); Object.assign(c, fields); write(d); return Object.assign({}, c); },
         async setRole(satellite_id, user_id, role) { const d = read(); const m = d.members.find((x) => x.satellite_id === satellite_id && x.user_id === user_id); m.role = role; write(d); return Object.assign({}, m); },
         async transferSat(sat, user_id) {
@@ -1655,10 +1746,11 @@
     }
 
     const runKey = $("#run-key");
-    function pressKey() {
-      runKey.classList.remove("press");
-      void runKey.offsetWidth;
-      runKey.classList.add("press");
+    function pressKey(k) {
+      k = k || runKey;
+      k.classList.remove("press");
+      void k.offsetWidth;
+      k.classList.add("press");
     }
     async function run() {
       pressKey();
@@ -1791,7 +1883,7 @@
     }
     function repaintNames(id) {
       const p = people.get(id); if (!p) return;
-      document.querySelectorAll('.uname[data-uid="' + id + '"], .mention[data-uid="' + id + '"]').forEach((s) => s.style.setProperty("--uc", p.colour));
+      document.querySelectorAll('.uname[data-uid="' + id + '"], .mention[data-uid="' + id + '"], .av[data-uid="' + id + '"]').forEach((s) => s.style.setProperty("--uc", p.colour));
       if (state.me && id === state.me.id) el.appView.style.setProperty("--me", p.colour);
     }
 
@@ -1824,6 +1916,7 @@
       el.authView.hidden = true;
       el.appView.hidden = false;
       el.console.classList.add("in");
+      document.body.classList.add("in-app");
       paintMe();
       $("#me-admin").hidden = !me.is_admin;
       $("#me-email").textContent = user.email || "";
@@ -1851,7 +1944,7 @@
     async function loadSatDetails(sats) {
       const ids = sats.map((s) => s.id);
       const [chans, mems] = await Promise.all([DB.satChannels(ids), DB.satMembers(ids)]);
-      sats.forEach((s) => view.sats.set(s.id, { id: s.id, name: s.name, owner: s.owner, created_at: s.created_at, channels: new Map(), members: new Map(), lastChan: null }));
+      sats.forEach((s) => view.sats.set(s.id, { id: s.id, name: s.name, colour: s.colour || "#FFFFFF", owner: s.owner, created_at: s.created_at, channels: new Map(), members: new Map(), lastChan: null }));
       chans.forEach((c) => { const s = view.sats.get(c.satellite_id); if (s) s.channels.set(c.id, c); });
       mems.forEach((m) => { const s = view.sats.get(m.satellite_id); if (s) s.members.set(m.user_id, m.role); });
       await ensurePeople(mems.map((m) => m.user_id));
@@ -1876,6 +1969,8 @@
       ["#msgs", "#dm-list", "#chan-list", "#mem-list", "#rail-sats"].forEach((s) => ($(s).textContent = ""));
       el.appView.hidden = true; el.authView.hidden = false;
       el.console.classList.remove("in");
+      document.body.classList.remove("in-app");
+      $("#con-foot").hidden = true;
       toggleMe(false);
       setMode("login");
     }
@@ -1913,19 +2008,64 @@
       renderRail();
     }
     function showPane(sel) { PANES.forEach((p) => ($(p).hidden = p !== sel)); }
-    function setHead(pre, nameNode, sub) {
+    function avatarEl(id, cls) {
+      const p = people.get(id) || { username: "?", colour: "#8E8E8E" };
+      const a = make("span", "av" + (cls ? " " + cls : ""), p.username.slice(0, 1).toUpperCase());
+      a.style.setProperty("--uc", p.colour);
+      a.dataset.uid = id; a.title = p.username;
+      return a;
+    }
+    function setHead(pre, nameNode, sub, opts) {
+      opts = opts || {};
       const t = $("#main-title");
       t.textContent = "";
       if (pre) t.append(make("span", "pre", pre));
       t.append(nameNode);
       $("#main-sub").textContent = sub || "";
+      $("#main-head").style.setProperty("--hc", opts.colour || "#F5F5F5");
+      const ppl = $("#mh-people"); ppl.textContent = "";
+      const ids = opts.people || [];
+      ids.slice(0, 5).forEach((id) => ppl.append(avatarEl(id, "sm")));
+      if (ids.length > 5) ppl.append(make("span", "mh-more", "+" + (ids.length - 5)));
+      updateFoot();
+    }
+    // T1CK says something in an empty spot. One sprite per spot, reused.
+    const mascots = {};
+    function emptyState(text, slot) {
+      const box = make("div", "empty-state");
+      let m = mascots[slot];
+      if (!m && window.ArceroHelp && ArceroHelp.mascot) {
+        const c = make("canvas", "t1ck"); c.setAttribute("aria-hidden", "true");
+        m = mascots[slot] = { canvas: c, me: ArceroHelp.mascot(c, 3) };
+      }
+      if (m) box.append(m.canvas);
+      box.append(make("p", "say-bubble", text));
+      if (m) setTimeout(() => m.me.jump(), 30);
+      return box;
     }
     function hint(text, title) {
       view.target = null;
       setHead("", document.createTextNode(title || ""), "");
-      $("#hint-text").textContent = text;
+      const pane = $("#hint-pane"); pane.textContent = "";
+      pane.append(emptyState(text, "hint"));
       showPane("#hint-pane");
     }
+    function updateFoot() {
+      const f = $("#con-foot");
+      if (!state.me) { f.hidden = true; return; }
+      f.hidden = false;
+      const t = view.target;
+      let path = "direct";
+      if (t && t.kind === "dm") path = "direct / @" + nameOf(t.id);
+      else if (t && t.kind === "chan") {
+        const s = satOfChan(t.id), c = s && s.channels.get(t.id);
+        if (s && c) path = s.name.toLowerCase() + " / #" + c.name + " · " + s.members.size + (s.members.size === 1 ? " member" : " members");
+      } else if (t && t.kind === "settings") { const s = view.sats.get(t.sat); if (s) path = s.name.toLowerCase() + " / settings"; }
+      else if (view.space === "new") path = "new satellite";
+      $("#foot-path").textContent = state.me.username + "@comms ~ " + path;
+      $("#foot-right").textContent = (demo ? "demo" : "linked") + " · " + clock(new Date());
+    }
+    setInterval(updateFoot, 20000);
     const showMain = (on) => el.appView.classList.toggle("show-main", on);
     $("#back").addEventListener("click", () => showMain(false));
 
@@ -1949,8 +2089,9 @@
       const box = $("#rail-sats");
       box.textContent = "";
       [...view.sats.values()].sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).forEach((s) => {
-        const b = make("button", "rail-btn");
+        const b = make("button", "rail-btn sat");
         b.type = "button"; b.title = s.name; b.dataset.sat = s.id;
+        b.style.setProperty("--sc", s.colour || "#FFFFFF");
         b.append(make("span", "tile", initials(s.name)), make("span", "lab", s.name));
         railBtn(b, view.space === "sat" && view.sat === s.id, satUnread(s), satMentioned(s));
         b.addEventListener("click", () => openSat(s.id));
@@ -2024,10 +2165,12 @@
     });
 
     // ---------- Satellites ----------
+    let newSatColour = "#FFFFFF";
+    swatches($("#sat-new-colour"), () => newSatColour, (hex) => (newSatColour = hex));
     function openNewSat() {
       showSpace("new");
       showMain(false);
-      hint("give your satellite a name on the left. you'll get a #general channel, then you can add more channels and people.", "new satellite");
+      hint("give your satellite a name and a colour on the left. you'll get a #general channel, then you can add more channels and people.", "new satellite");
       const n = $("#sat-name"); n.value = ""; $("#sat-name-note").textContent = ""; n.focus();
     }
     async function createSat() {
@@ -2036,7 +2179,7 @@
       if (!name) { note.textContent = "give it a name first."; note.className = "side-note bad"; return $("#sat-name").focus(); }
       const btn = $("#sat-create"); btn.classList.add("busy");
       try {
-        const s = await DB.createSat(name);
+        const s = await DB.createSat(name, newSatColour);
         if (!view.sats.has(s.id)) await loadSatDetails([s]);
         status("satellite " + name + " is up");
         openSat(s.id);
@@ -2058,10 +2201,10 @@
       if (t.kind === "chan") {
         const s = satOfChan(t.id); if (!s) return;
         const c = s.channels.get(t.id);
-        setHead("#", document.createTextNode(c.name), chanSub(s, c));
+        setHead("#", document.createTextNode(c.name), chanSub(s, c), { colour: s.colour, people: [...s.members.keys()] });
         say.placeholder = "message #" + c.name;
       } else if (t.kind === "settings") {
-        const s = view.sats.get(t.sat); if (s) setHead("", document.createTextNode("settings"), s.name);
+        const s = view.sats.get(t.sat); if (s) setHead("", document.createTextNode("settings"), s.name, { colour: s.colour, people: [...s.members.keys()] });
       }
     }
 
@@ -2079,6 +2222,7 @@
     function renderSatPanel() {
       const s = view.sats.get(view.sat); if (!s || view.space !== "sat") return;
       const manage = canManage(s);
+      $("#panel-sat").style.setProperty("--sc", s.colour || "#FFFFFF");
       $("#sat-title").textContent = s.name;
       $("#sat-title").title = s.name;
       $("#chan-new").hidden = !manage;
@@ -2107,6 +2251,7 @@
         ml.append(li);
       });
       renderSettings();
+      updateFoot();
     }
 
     // A text button that asks once before it acts
@@ -2217,12 +2362,22 @@
       if (manage) {
         nameRow.append(editLine(s.name, "satellite name", 40, null, async (v) => {
           if (!v) { status("a satellite needs a name", true); return false; }
-          const r = await DB.renameSat(s.id, v.replace(/\s+/g, " "));
+          const r = await DB.updateSat(s.id, { name: v.replace(/\s+/g, " ") });
           s.name = r.name; renderRail(); renderSatPanel(); refreshHead(); status("renamed to " + r.name);
         }));
       } else nameRow.append(make("span", "set-text", s.name));
       sName.append(nameRow);
-      if (manage) sName.append(make("p", "set-hint", "press enter to save"));
+      if (manage) {
+        sName.append(make("p", "set-hint", "press enter to save"));
+        const colRow = make("div", "set-row"); const sw = make("div", "swatches");
+        sw.setAttribute("role", "radiogroup"); sw.setAttribute("aria-label", "Satellite colour");
+        colRow.append(sw); sName.append(colRow);
+        swatches(sw, () => s.colour || "#FFFFFF", (hex) => {
+          s.colour = hex; renderRail(); renderSatPanel(); refreshHead();
+          clearTimeout(s._colourTimer);
+          s._colourTimer = setTimeout(() => DB.updateSat(s.id, { colour: hex }).then(() => status("colour saved")).catch(fail), 400);
+        });
+      }
 
       // Channels
       const sChan = section("channels");
@@ -2356,7 +2511,7 @@
     }
     function onSatUpd(row) {
       const s = view.sats.get(row.id); if (!s) return;
-      s.name = row.name; s.owner = row.owner;
+      s.name = row.name; s.owner = row.owner; if (row.colour) s.colour = row.colour;
       renderRail(); renderSatPanel();
       refreshHead();
     }
@@ -2371,7 +2526,7 @@
       const before = s.members.get(row.user_id);
       s.members.set(row.user_id, row.role);
       if (row.user_id === state.me.id && before !== row.role) status("you're now " + (row.role === "member" ? "a member" : "the " + row.role) + " of " + s.name);
-      renderSatPanel();
+      renderSatPanel(); refreshHead();
       if (view.target && view.target.kind === "chan") rerenderAll();
     }
     function onChanIn(c) {
@@ -2451,7 +2606,7 @@
       if (target.kind === "dm") {
         view.unreadDm.delete(target.id);
         if (view.space !== "direct") showSpace("direct");
-        setHead("@", nameTag(target.id), "direct message");
+        setHead("@", nameTag(target.id), "direct message", { colour: (people.get(target.id) || {}).colour, people: [target.id] });
         say.placeholder = "message @" + nameOf(target.id);
         renderPartners();
       } else {
@@ -2461,13 +2616,13 @@
         view.unreadChan.delete(c.id);
         view.mentionChan.delete(c.id);
         if (view.space !== "sat" || view.sat !== s.id) { view.sat = s.id; showSpace("sat"); }
-        setHead("#", document.createTextNode(c.name), chanSub(s, c));
+        setHead("#", document.createTextNode(c.name), chanSub(s, c), { colour: s.colour, people: [...s.members.keys()] });
         say.placeholder = "message #" + c.name;
         renderSatPanel();
       }
       renderRail();
       clearReply(); setPending(null);
-      msgs.textContent = ""; chat.data.clear(); chat.els.clear(); view.lastDay = "";
+      msgs.textContent = ""; chat.data.clear(); chat.els.clear(); view.lastDay = ""; view.lastMsg = null;
       $("#pins-list").hidden = true; $("#pins-btn").setAttribute("aria-expanded", "false");
       renderPins();
       msgs.append(make("p", "empty-line", "loading…"));
@@ -2479,9 +2634,9 @@
         await ensureNames(new Set(rows.flatMap((r) => [...mentionedNames(r.body)]))).catch(() => {});
         if (view.target !== target) return;
         msgs.textContent = "";
-        if (!rows.length) msgs.append(make("p", "empty-line", target.kind === "dm" ? "no messages yet. say hi." : "nothing here yet. start the conversation."));
+        if (!rows.length) msgs.append(emptyState(target.kind === "dm" ? "no messages with @" + nameOf(target.id) + " yet. say hi." : "#" + (satOfChan(target.id).channels.get(target.id) || {}).name + " is empty. be the first to say something.", "chat"));
         rows.forEach((r) => chat.data.set(r.id, r));
-        rows.forEach(addMsg);
+        rows.forEach((r) => addMsg(r));
         renderPins();
         msgsScroll.scrollTop = msgsScroll.scrollHeight;
       } catch (e) { fail(e); }
@@ -2496,8 +2651,10 @@
 
     function msgEl(m) {
       const d = new Date(m.created_at);
-      const row = make("div", "msg" + (m.pinned_at ? " pinned" : "") + (mentionsMe(m) && who(m) !== state.me.id ? " mentions-me" : ""));
+      const row = make("div", "msg " + (m._grouped ? "grouped" : "head") + (m.pinned_at ? " pinned" : "") + (mentionsMe(m) && who(m) !== state.me.id ? " mentions-me" : ""));
       row.dataset.id = m.id;
+      const gutter = make("div", "msg-gutter");
+      gutter.append(m._grouped ? make("time", null, clock(d)) : avatarEl(who(m)));
       const main = make("div", "msg-main");
       if (m.reply_to) {
         const src = chat.data.get(m.reply_to);
@@ -2508,8 +2665,12 @@
         qb.addEventListener("click", (e) => { e.stopPropagation(); jumpTo(m.reply_to); });
         main.append(qb);
       }
+      if (!m._grouped) {
+        const head = make("div", "msg-head");
+        head.append(nameTag(who(m)), make("time", null, when(m.created_at)));
+        main.append(head);
+      }
       const line = make("div", "msg-line");
-      line.append(nameTag(who(m)));
       if (m.body) line.append(bodyEl(m.body));
       if (m.edited_at) line.append(make("span", "edited", "(edited)"));
       if (m.pinned_at) { const p = icon("pin"); p.classList.add("msg-pin"); p.title = "pinned"; line.append(p); }
@@ -2531,7 +2692,7 @@
         });
         acts.append(del);
       }
-      row.append(make("time", null, clock(d)), main, acts);
+      row.append(gutter, main, acts);
       row.addEventListener("click", (e) => {
         if (e.target.closest("button, a, img")) return;
         document.querySelectorAll(".msg.focus").forEach((x) => x !== row && x.classList.remove("focus"));
@@ -2540,14 +2701,19 @@
       return row;
     }
 
-    function addMsg(m) {
+    function addMsg(m, live) {
       if (chat.els.has(m.id)) return;
       chat.data.set(m.id, m);
-      const empty = msgs.querySelector(".empty-line"); if (empty) empty.remove();
-      const day = dayName(new Date(m.created_at));
+      msgs.querySelectorAll(".empty-line, .empty-state").forEach((x) => x.remove());
+      const at = new Date(m.created_at), day = dayName(at);
       if (day !== view.lastDay) { msgs.append(make("div", "day", "— " + day + " —")); view.lastDay = day; }
+      // Follow-ups from the same person within 5 minutes tuck under their first message
+      const prev = view.lastMsg;
+      m._grouped = !!(prev && prev.who === who(m) && prev.day === day && at - prev.at < 5 * 60 * 1000 && !m.reply_to);
+      view.lastMsg = { who: who(m), at, day };
       const stick = msgsScroll.scrollHeight - msgsScroll.scrollTop - msgsScroll.clientHeight < 60;
       const row = msgEl(m);
+      if (live && !reduce) row.classList.add("arrive");
       msgs.append(row);
       chat.els.set(m.id, row);
       if (m.pinned_at) renderPins();
@@ -2666,7 +2832,15 @@
     function onMsgGone(kind, id) {
       const t = view.target;
       if (!t || t.kind !== kind || !chat.data.has(id)) return;
-      const el = chat.els.get(id); if (el) el.remove();
+      const el = chat.els.get(id);
+      const gone = chat.data.get(id);
+      if (el && !gone._grouped) {
+        // the next one becomes the start of the group
+        const next = el.nextElementSibling;
+        const nm = next && next.dataset.id && chat.data.get(Number(next.dataset.id));
+        if (nm && nm._grouped) { nm._grouped = false; rerow(nm.id); }
+      }
+      if (el) el.remove();
       chat.els.delete(id); chat.data.delete(id);
       if (chat.reply === id) clearReply();
       chat.data.forEach((x) => { if (x.reply_to === id) { x.reply_to = null; rerow(x.id); } });
@@ -2727,8 +2901,9 @@
       const body = say.value.trim();
       const target = view.target, f = chat.file, reply = chat.reply;
       if ((!body && !f) || !target || sendBtn.classList.contains("busy")) return;
-      sendBtn.classList.add("busy"); if (f) sendBtn.textContent = "uploading…";
-      say.value = "";
+      pressKey($("#send-key"));
+      sendBtn.classList.add("busy"); if (f) $("#send-text").textContent = "uploading…";
+      say.value = ""; syncCur();
       try {
         const extra = {};
         if (reply) extra.reply_to = reply;
@@ -2743,10 +2918,10 @@
         const m = target.kind === "dm" ? await DB.sendDm(target.id, body, extra) : await DB.sendChan(target.id, body, extra);
         clearReply(); setPending(null); closePop();
         await ensureNames(mentionedNames(body)).catch(() => {});
-        if (view.target === target) addMsg(m);
+        if (view.target === target) addMsg(m, true);
         if (target.kind === "dm") { view.partners.set(target.id, m.created_at); renderPartners(); }
-      } catch (e) { say.value = body; fail(e); }
-      finally { sendBtn.classList.remove("busy"); sendBtn.textContent = "send"; say.focus(); }
+      } catch (e) { say.value = body; syncCur(); fail(e); }
+      finally { sendBtn.classList.remove("busy"); $("#send-text").textContent = "send"; say.focus(); }
     }
     say.addEventListener("keydown", (e) => {
       if (!pop.hidden) {
@@ -2762,6 +2937,10 @@
       else if (e.key === "Escape" && (chat.reply || chat.file)) { e.stopPropagation(); clearReply(); setPending(null); }
     });
     sendBtn.addEventListener("click", sendMsg);
+
+    // Block cursor while the message box is empty
+    function syncCur() { $("#say-field").classList.toggle("has-text", say.value.length > 0); }
+    say.addEventListener("input", syncCur);
 
     // Typing @ suggests people in this chat
     const pop = $("#mention-pop");
@@ -2803,7 +2982,7 @@
       say.value = v.slice(0, mp.start) + "@" + p.username + " " + v.slice(caret);
       const pos = mp.start + p.username.length + 2;
       say.setSelectionRange(pos, pos);
-      closePop(); say.focus();
+      closePop(); syncCur(); say.focus();
     }
     say.addEventListener("input", updateMentionPop);
     say.addEventListener("click", updateMentionPop);
@@ -2817,7 +2996,7 @@
       await ensurePeople([other]).catch(() => {});
       await ensureNames(mentionedNames(m.body)).catch(() => {});
       view.partners.set(other, m.created_at);
-      if (view.target && view.target.kind === "dm" && view.target.id === other) addMsg(m);
+      if (view.target && view.target.kind === "dm" && view.target.id === other) addMsg(m, true);
       else if (m.sender !== me) { view.unreadDm.add(other); status("new message from @" + nameOf(other)); }
       if (view.space === "direct") renderPartners();
       renderRail();
@@ -2827,7 +3006,7 @@
       const s = satOfChan(m.channel_id); if (!s) return;
       await ensurePeople([m.author]).catch(() => {});
       await ensureNames(mentionedNames(m.body)).catch(() => {});
-      if (view.target && view.target.kind === "chan" && view.target.id === m.channel_id) return addMsg(m);
+      if (view.target && view.target.kind === "chan" && view.target.id === m.channel_id) return addMsg(m, true);
       if (m.author === state.me.id) return;
       view.unreadChan.add(m.channel_id);
       if (mentionsMe(m)) {
@@ -2852,7 +3031,7 @@
 
     function boot() {
       setMode(state.recovering ? "recovery" : "create");
-      log("arcero comms 0.6", "dim");
+      log("arcero comms 0.7", "dim");
       if (demo) {
         linkStatus(false, "demo");
         if (linked && !window.supabase) log("couldn't reach supabase. running as a demo, nothing leaves this browser.", "err");
@@ -3268,7 +3447,7 @@
     renderChapters();
     renderFaq();
 
-    window.ArceroHelp = { open: openHelp, close: closeHelp, startTour: (name) => startTour(name ? HELP.tours.filter((t) => t.name === name) : HELP.tours) };
+    window.ArceroHelp = { mascot: (canvas, scale) => t1ck(canvas, scale), open: openHelp, close: closeHelp, startTour: (name) => startTour(name ? HELP.tours.filter((t) => t.name === name) : HELP.tours) };
   })();
 </script>
 </body>
