@@ -825,18 +825,23 @@
     height: 32px; margin-block: -8px; padding: 0 13px 0 11px;
     display: inline-flex; align-items: center; gap: 8px;
     border: 1px solid #3a3a3a; border-radius: 999px;
-    background: transparent; color: var(--muted);
-    font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+    background: transparent; color: var(--fg);
+    font-size: 13px; font-weight: 500;
     cursor: pointer;
-    transition: border-color .15s, color .15s;
+    transition: border-color .15s, background-color .15s;
   }
-  .lic-btn:hover, .lic-btn[aria-expanded="true"] { border-color: var(--fg); color: var(--fg); }
-  .lic-btn.none { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
-  .lic-btn .lic-dot { width: 7px; height: 7px; border: 1px solid currentColor; }
-  .lic-btn.active { color: var(--fg); border-color: #5a5a5a; }
-  .lic-btn.active .lic-dot { background: var(--fg); border-color: var(--fg); box-shadow: 0 0 8px rgba(255, 255, 255, .55); }
+  .lic-btn:hover, .lic-btn[aria-expanded="true"] { border-color: var(--fg); }
+  .lic-btn .lic-dot { width: 7px; height: 7px; border: 1px solid var(--muted); }
+  .lic-btn .lic-status { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lic-btn.active { border-color: #5a5a5a; }
+  .lic-btn.active .lic-dot { background: var(--fg); border-color: var(--fg); box-shadow: 0 0 8px rgba(255, 255, 255, .6); animation: lic-glow 2.4s steps(6) infinite; }
+  .lic-btn.active .lic-status { color: var(--fg); }
+  @keyframes lic-glow { 50% { box-shadow: 0 0 2px rgba(255, 255, 255, .3); } }
   .lic-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-
+  .lic-code { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+  .lic-code .code { letter-spacing: .06em; font-variant-numeric: tabular-nums; filter: blur(6px); user-select: none; transition: filter .15s; }
+  .lic-code.shown .code { filter: none; user-select: text; }
+  .lic-code .link { font-size: 12px; }
   .lic-pop {
     position: fixed; z-index: 50;
     width: 350px; max-width: calc(100vw - 24px);
@@ -871,8 +876,8 @@
   .lic-card .bubble { margin: 0 0 10px; min-height: 0; }
   .lic-card .set-row .line-input, .lic-pop .set-row .line-input { font-size: 15px; letter-spacing: .04em; }
   .lic-actions { display: flex; align-items: center; justify-content: flex-end; gap: 18px; margin-top: 14px; }
-  @media (max-width: 520px) { .lic-btn.none #lic-label { display: none; } .lic-btn.none { padding: 0 10px; } }
-  @media (prefers-reduced-motion: reduce) { .lic-card { animation: none; } }
+  @media (max-width: 520px) { .lic-btn .lic-word { display: none; } .lic-btn { padding: 0 10px; } .product { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .lic-card, .lic-btn.active .lic-dot { animation: none; } }
 
   /* =========================================================
      HELP: T1CK panel, FAQ and guided tour
@@ -1051,7 +1056,7 @@
     </a>
     <div class="header-right">
       <span class="product" id="product-name">Untitled Tool</span>
-      <button class="lic-btn none" id="lic-btn" type="button" aria-expanded="false" aria-controls="lic-pop" title="Your licence" hidden><span class="lic-dot" aria-hidden="true"></span><span id="lic-label">no licence</span></button>
+      <button class="lic-btn" id="lic-btn" type="button" aria-expanded="false" aria-controls="lic-pop" title="Your licence"><span class="lic-dot" aria-hidden="true"></span><span class="lic-word">licence</span><span class="lic-status" id="lic-label">inactive</span></button>
       <button class="help-btn" id="help-btn" type="button" aria-label="Help" aria-expanded="false" aria-controls="help" title="Help (?)">?</button>
     </div>
   </header>
@@ -1255,7 +1260,7 @@
   <div class="lic-pop" id="lic-pop" role="dialog" aria-labelledby="lic-title" hidden>
     <div class="lic-head"><h2 id="lic-title">licence</h2><button class="icon-btn" id="lic-close" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
     <div id="lic-info"></div>
-    <div class="set-row"><input class="line-input" id="lic-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="paste a licence code, then enter" aria-label="Licence code"></div>
+    <div class="set-row" id="lic-input-row"><input class="line-input" id="lic-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="paste a licence code, then enter" aria-label="Licence code"></div>
     <p class="set-hint" id="lic-note"></p>
   </div>
 
@@ -1605,7 +1610,7 @@
       async profile(id) { return q(sb.from("comms_profiles").select(PCOLS).eq("id", id).maybeSingle()); },
       async people(ids) { return q(sb.from("comms_profiles").select(PCOLS).in("id", ids)); },
       async peopleByNames(names) { return q(sb.from("comms_profiles").select(PCOLS).in("username", names)); },
-      async myLicense() { return q(sb.from("comms_user_licenses").select("type, label, activated_at, expires_at").eq("user_id", state.me.id).maybeSingle()); },
+      async myLicense() { return q(sb.from("comms_user_licenses").select("code, type, label, activated_at, expires_at").eq("user_id", state.me.id).maybeSingle()); },
       async redeemLicense(code) { return q(sb.rpc("comms_redeem_license", { code })); },
       async byName(name) { return q(sb.from("comms_profiles").select(PCOLS).eq("username", name).maybeSingle()); },
       async setColour(hex) { await q(sb.from("comms_profiles").update({ colour: hex }).eq("id", state.me.id)); },
@@ -1740,7 +1745,7 @@
           await wait(350);
           if (String(code).replace(/\s/g, "").toUpperCase() !== "0000-TUNG-0000-SAHUR") throw new Error("that licence code isn't valid");
           const d = read(); d.licenses = d.licenses || {};
-          const l = { type: "admin", label: "Admin", activated_at: now(), expires_at: null };
+          const l = { code: String(code).trim().replace(/\s/g, ""), type: "admin", label: "Admin", activated_at: now(), expires_at: null };
           d.licenses[mine()] = l; write(d); return l;
         },
         async byName(name) { return pick(Object.values(read().users).find((u) => u.username === name)); },
@@ -2057,7 +2062,8 @@
     }
 
     function signedOut() {
-      lic.cur = null; closeLicPop(); $("#lic-modal").hidden = true; paintLicense();
+      lic.cur = null; closeLicPop(); $("#lic-modal").hidden = true;
+      setTimeout(paintLicense, 0);
       if (view.unsub) view.unsub();
       Object.assign(view, blank());
       people.clear();
@@ -2665,17 +2671,14 @@
       if (!licActive(lic.cur)) askForLicense();
     }
     function paintLicense() {
-      licBtn.hidden = !state.me;
-      const l = lic.cur, on = licActive(l);
+      const l = state.me ? lic.cur : null, on = licActive(l);
       licBtn.classList.toggle("active", on);
-      licBtn.classList.toggle("none", !l);
-      $("#lic-label").textContent = !l ? "no licence" : on ? l.label : "expired";
-      licBtn.title = !l ? "No licence yet" : l.label + " licence · " + (on ? timeLeft(l) + (l.expires_at ? " left" : "") : "expired");
+      $("#lic-label").textContent = on ? "active" : l ? "expired" : "inactive";
+      licBtn.title = !state.me ? "Log in to see your licence" : !l ? "No licence yet" : l.label + " licence · " + (on ? timeLeft(l) + (l.expires_at ? " left" : "") : "expired");
+      $("#lic-input-row").hidden = !state.me;
       const box = $("#lic-info"); box.textContent = "";
-      if (!l) {
-        box.append(make("p", "lic-none", "no licence on this account yet. paste a code below to activate one."));
-        return;
-      }
+      if (!state.me) { box.append(make("p", "lic-none", "log in to see your licence, or to add one.")); return; }
+      if (!l) { box.append(make("p", "lic-none", "no licence on this account yet. paste a code below to activate one.")); return; }
       const dl = make("dl", "lic-rows");
       const row = (k, v) => { dl.append(make("dt", null, k)); const dd = make("dd"); typeof v === "string" ? (dd.textContent = v) : dd.append(v); dl.append(dd); };
       row("type", make("span", "lic-type", l.label));
@@ -2683,6 +2686,26 @@
       row("time left", on ? timeLeft(l) : "none");
       row("since", longDate(l.activated_at));
       if (l.expires_at) row(on ? "ends" : "ended", longDate(l.expires_at));
+      if (l.code) {
+        const wrap = make("span", "lic-code");
+        const code = make("span", "code", l.code); code.setAttribute("aria-hidden", "true");
+        const show = make("button", "link", "click to view"); show.type = "button";
+        const copy = make("button", "link", "copy"); copy.type = "button"; copy.hidden = true;
+        show.addEventListener("click", () => {
+          const shown = wrap.classList.toggle("shown");
+          code.setAttribute("aria-hidden", String(!shown));
+          show.textContent = shown ? "hide" : "click to view";
+          copy.hidden = !shown;
+        });
+        code.addEventListener("click", () => show.click());
+        copy.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(l.code); copy.textContent = "copied"; }
+          catch (e) { copy.textContent = "select it to copy"; }
+          setTimeout(() => (copy.textContent = "copy"), 1500);
+        });
+        wrap.append(code, show, copy);
+        row("code", wrap);
+      }
       box.append(dl);
     }
 
@@ -2709,8 +2732,10 @@
       paintLicense();
       licPop.hidden = false;
       const h = document.querySelector("header").getBoundingClientRect(), b = licBtn.getBoundingClientRect();
+      const w = licPop.offsetWidth;
       licPop.style.top = Math.round(h.bottom + 12) + "px";
-      licPop.style.right = Math.round(Math.max(12, innerWidth - b.right)) + "px";
+      licPop.style.right = "auto";
+      licPop.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, b.right - w))) + "px";
       licBtn.setAttribute("aria-expanded", "true");
       $("#lic-note").textContent = "";
     }
@@ -2766,6 +2791,7 @@
       else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); laterLicense(); }
     });
     setInterval(() => { if (state.me && lic.cur) paintLicense(); }, 60000);
+    paintLicense();
 
     // ---------- Chat (direct messages and satellite channels) ----------
     const msgs = $("#msgs"), msgsScroll = $("#msgs-scroll"), say = $("#say-input");
