@@ -407,11 +407,8 @@
   .rail-btn:focus-visible .tile { outline: 2px solid var(--fg); outline-offset: 3px; }
   .rail-btn .lab { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rail-btn .dot { position: absolute; top: -3px; right: 6px; width: 10px; height: 10px; background: var(--fg); border: 2px solid #050505; }
-  .rail-global .tile { width: 54px; height: 54px; border-radius: 12px; }
-  .rail-global .tile svg { height: 20px; width: auto; display: block; }
-  .rail-global .lab { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-  .rail-global[aria-current="true"]::before { top: 15px; }
-  .rail-sep { flex: none; width: 40px; height: 1px; margin: 4px 0; background: #2a2a2a; }
+  .rail-sep { flex: none; width: 52px; height: 1px; margin: 8px 0 0; background: #3a3a3a; }
+  .rail-label { flex: none; margin: 0 0 -2px; font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #5a5a5a; }
   .rail-sats { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .rail-add .tile { border-style: dashed; background: transparent; color: var(--muted); font-size: 20px; font-weight: 400; }
   .rail-grow { flex: 1; }
@@ -516,52 +513,128 @@
   .scroll { flex: 1; min-height: 0; overflow-y: auto; }
   .empty-line { margin: 0; padding: 20px 24px; font-size: 13px; color: var(--muted); }
 
-  /* Global: composer + posts */
-  .composer { flex: none; padding: 16px 24px; border-bottom: 1px solid var(--line); }
-  .composer-row { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; }
-  .composer-row::before { content: ">"; color: #333; font-weight: 600; font-size: 14px; padding-top: 2px; }
-  .composer:focus-within .composer-row::before { color: var(--fg); }
-  .composer textarea {
-    width: 100%; min-height: 24px; max-height: 220px;
-    padding: 0; border: 0; background: transparent; resize: none; outline: none;
-    font-size: 15px; line-height: 1.55; caret-color: var(--fg);
+  /* Satellite logo (same as the Arcero site), drifting with its signal pulsing */
+  .sat-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sat-logo { width: 30px; height: 30px; flex: none; overflow: visible; }
+  .sat-logo .cm-solid { fill: var(--fg); }
+  .sat-logo .cm-wave { fill: none; stroke: var(--fg); stroke-width: 12; stroke-linecap: round; animation: cmPing 2.8s cubic-bezier(.37, 0, .63, 1) infinite; }
+  .sat-logo .cm-sat { animation: cmDrift 6s ease-in-out infinite; transform-box: view-box; transform-origin: 100px 100px; }
+  @keyframes cmPing { 0%, 100% { opacity: .3; } 35%, 65% { opacity: 1; } }
+  @keyframes cmDrift { 50% { transform: translateY(-4px) rotate(-3deg); } }
+
+  /* Messages */
+  .ic { display: inline-grid; place-items: center; flex: none; }
+  .ic svg { width: 14px; height: 14px; display: block; }
+  .msgs { padding: 14px 24px; display: flex; flex-direction: column; gap: 1px; }
+  .msg {
+    position: relative;
+    display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: baseline;
+    margin: 0 -10px; padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 14px;
   }
-  .composer textarea::placeholder { color: #444; }
-  .composer-thumb { margin: 12px 0 0 24px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
-  .composer-thumb img { height: 56px; max-width: 120px; object-fit: cover; border: 1px solid var(--line); border-radius: 6px; }
-  .composer-bar { display: flex; align-items: center; gap: 10px; margin: 12px 0 0 24px; }
-  .composer-bar .grow { flex: 1; font-size: 12px; color: #4a4a4a; }
-  .file-btn { position: relative; overflow: hidden; }
-  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .composer-bar .btn { padding: 8px 14px; font-size: 13px; }
-
-  .post { padding: 22px 24px; border-bottom: 1px solid var(--line); }
-  .post-head, .cmt { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
-  .post-head time, .cmt time { font-size: 12px; color: #5a5a5a; }
-  .post-head .x, .cmt .x { margin-left: auto; padding: 0; border: 0; background: none; font-size: 12px; color: #5a5a5a; cursor: pointer; }
-  .post-head .x:hover, .cmt .x:hover { color: var(--fg); }
-  .post-body { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #e6e6e6; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .post-img { display: block; margin-top: 14px; max-width: 100%; max-height: 440px; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; }
-  .cmts { list-style: none; margin: 16px 0 0; padding: 0 0 0 16px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-  .cmt { font-size: 14px; }
-  .cmt-body { color: #cfcfcf; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .cmt-in { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 8px; align-items: center; }
-  .cmt-in::before { content: ">"; color: #333; font-weight: 600; font-size: 13px; }
-  .cmt-in:focus-within::before { color: var(--fg); }
-  .cmt-in .line-input { font-size: 14px; padding: 6px 0; border-bottom-color: transparent; }
-  .cmt-in .line-input:focus { border-bottom-color: var(--fg); }
-
-  /* Direct messages */
-  .msgs { padding: 14px 24px; display: flex; flex-direction: column; gap: 2px; }
-  .msg { display: grid; grid-template-columns: 46px auto minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 3px 0; font-size: 14px; }
+  .msg:hover, .msg.focus { background: #0b0b0b; }
+  .msg.pinned { box-shadow: inset 2px 0 0 #5a5a5a; }
+  .msg.flash { animation: flash 1.4s steps(7); }
+  @keyframes flash { 0%, 60% { background: #1f1f1f; } }
   .msg time { font-size: 12px; color: #4a4a4a; }
+  .msg-main { min-width: 0; }
+  .msg-line .uname { margin-right: 10px; }
   .msg-body { color: #e6e6e6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg-pin { margin-left: 8px; color: var(--muted); vertical-align: -2px; }
+  .msg-pin svg { width: 12px; height: 12px; }
+  .msg-quote {
+    display: flex; align-items: center; gap: 6px; max-width: 100%;
+    margin: 0 0 3px; padding: 0 0 0 8px;
+    border: 0; border-left: 2px solid #3a3a3a; background: none;
+    font-size: 12px; color: var(--muted); text-align: left; cursor: pointer;
+  }
+  .msg-quote:hover { color: var(--fg); border-left-color: var(--fg); }
+  .msg-quote .ic svg { width: 12px; height: 12px; }
+  .msg-quote .uname { font-weight: 600; }
+  .msg-quote .qt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg-acts {
+    position: absolute; right: 8px; top: -14px; z-index: 2;
+    display: none; gap: 2px; padding: 2px;
+    background: var(--bg); border: 1px solid #333; border-radius: 8px;
+  }
+  .msg:hover .msg-acts, .msg.focus .msg-acts, .msg:focus-within .msg-acts { display: flex; }
+  .msg-acts button {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border: 0; border-radius: 6px; background: none;
+    font-size: 12px; color: var(--muted); cursor: pointer;
+  }
+  .msg-acts button:hover { background: #161616; color: var(--fg); }
+  .file {
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%;
+    margin-top: 6px; padding: 9px 12px;
+    border: 1px solid #333; border-radius: 8px; background: transparent;
+    font-size: 13px; text-align: left; cursor: pointer;
+  }
+  .file:hover { border-color: var(--fg); }
+  .file .ic svg { width: 16px; height: 16px; }
+  .file .fn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file .fs { flex: none; font-size: 12px; color: var(--muted); }
+  .file-img { display: block; margin-top: 6px; max-width: min(360px, 100%); max-height: 260px; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; background: #0b0b0b; min-width: 60px; min-height: 40px; }
   .day { margin: 14px 0 6px; font-size: 11px; color: #4a4a4a; letter-spacing: .06em; text-transform: uppercase; }
   .day:first-child { margin-top: 0; }
-  .say { flex: none; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 24px 14px; border-top: 1px solid var(--line); }
-  .say::before { content: ">"; color: #333; font-weight: 600; font-size: 14px; }
-  .say:focus-within::before { color: var(--fg); }
+
+  /* Pinned bar */
+  .pins { flex: none; border-bottom: 1px solid var(--line); }
+  .pins-btn {
+    width: 100%; display: flex; align-items: center; gap: 8px;
+    padding: 9px 24px; border: 0; background: none;
+    font-size: 12px; color: var(--muted); text-align: left; cursor: pointer;
+  }
+  .pins-btn:hover, .pins-btn[aria-expanded="true"] { color: var(--fg); }
+  .pins-btn svg { width: 13px; height: 13px; }
+  .pins-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  .pins-list { list-style: none; margin: 0; padding: 0 16px 10px; max-height: 190px; overflow-y: auto; }
+  .pins-list button {
+    width: 100%; display: flex; align-items: baseline; gap: 10px;
+    padding: 6px 8px; border: 0; border-radius: 6px; background: none;
+    font-size: 13px; color: #cfcfcf; text-align: left; cursor: pointer;
+  }
+  .pins-list button:hover { background: #0e0e0e; }
+  .pins-list .pt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Message box */
+  #chat-pane { position: relative; }
+  .compose { flex: none; border-top: 1px solid var(--line); }
+  .reply-bar, .file-chip {
+    display: flex; align-items: center; gap: 8px;
+    margin: 10px 24px 0; padding: 7px 10px;
+    border: 1px solid #333; border-radius: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+  .reply-bar .rb-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #bdbdbd; }
+  .file-chip svg { width: 14px; height: 14px; color: var(--fg); flex: none; }
+  .file-chip #file-name { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reply-bar .x, .file-chip .x { margin-left: auto; padding: 0 2px; border: 0; background: none; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; }
+  .reply-bar .x:hover, .file-chip .x:hover { color: var(--fg); }
+  .say { display: grid; grid-template-columns: auto 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 24px 14px; }
+  .say .prompt { color: #333; font-weight: 600; font-size: 14px; }
+  .say:focus-within .prompt { color: var(--fg); }
   .say .btn { padding: 8px 14px; font-size: 13px; }
+  .attach {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    border: 1px solid #333; border-radius: 8px;
+    color: var(--muted); cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .attach:hover, .attach:focus-within { color: var(--fg); border-color: var(--fg); }
+  .attach svg { width: 16px; height: 16px; }
+  .attach input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .drop {
+    position: absolute; inset: 0; z-index: 4;
+    display: grid; place-items: center;
+    background: rgba(0, 0, 0, .85);
+    outline: 2px dashed var(--fg); outline-offset: -12px;
+    pointer-events: none;
+  }
+  .drop div { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; }
+  .drop svg { width: 30px; height: 30px; }
 
   @media (max-width: 760px) {
     .console.in { height: calc(100vh - 150px); min-height: 480px; }
@@ -572,7 +645,9 @@
     .app:not(.is-global).show-main .side, .app:not(.is-global):not(.show-main) .main { display: none; }
     .app:not(.is-global) .back { display: inline; }
     .me-pop { left: 76px; }
-    .main-head, .composer, .post, .msgs, .say { padding-left: 16px; padding-right: 16px; }
+    .main-head, .msgs, .say, .pins-btn { padding-left: 16px; padding-right: 16px; }
+    .reply-bar, .file-chip { margin-left: 16px; margin-right: 16px; }
+    .msg-acts span:not(.ic) { display: none; }
   }
   @media (max-width: 520px) {
     .workspace { padding: 20px 12px 32px; }
@@ -584,7 +659,8 @@
     .con-status { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cur, .con-link.wait i { animation: none; }
+    .cur, .con-link.wait i, .sat-logo .cm-wave, .sat-logo .cm-sat { animation: none; }
+    .msg.flash { animation: none; }
   }
 
   /* =========================================================
@@ -827,14 +903,11 @@
       </div>
 
       <!-- ===== Signed in: rail + panel + channel ===== -->
-      <div class="app is-global" id="app-view" hidden>
+      <div class="app" id="app-view" hidden>
         <nav class="rail" aria-label="Spaces">
-          <button class="rail-btn rail-global" id="rail-global" type="button" aria-current="true" title="Arcero global">
-            <span class="tile"><svg viewBox="0 0 1024 1280" aria-hidden="true"><rect width="1024" height="803" fill="currentColor"/><rect y="1024" width="1024" height="256" fill="currentColor"/></svg></span>
-            <span class="lab">global</span>
-          </button>
-          <div class="rail-sep"></div>
           <button class="rail-btn" id="rail-direct" type="button" title="Direct messages"><span class="tile">@</span><span class="lab">direct</span></button>
+          <div class="rail-sep" aria-hidden="true"></div>
+          <span class="rail-label">satellites</span>
           <div class="rail-sats" id="rail-sats"></div>
           <button class="rail-btn rail-add" id="rail-new" type="button" title="New satellite"><span class="tile">+</span><span class="lab">satellite</span></button>
           <div class="rail-grow"></div>
@@ -861,7 +934,7 @@
             </div>
 
             <div id="panel-sat" hidden>
-              <div class="side-head"><span class="side-title" id="sat-title"></span></div>
+              <div class="side-head"><span class="sat-head"><svg class="sat-logo" viewBox="48 48 104 104" aria-hidden="true"><g class="cm-sat"><g transform="translate(100 100) rotate(45)"><rect class="cm-solid" x="-50" y="-17" width="29" height="34" rx="4"/><rect class="cm-solid" x="21" y="-17" width="29" height="34" rx="4"/><rect class="cm-solid" x="-17" y="-25" width="34" height="50" rx="6"/><path class="cm-wave" d="M-20 -38A30 30 0 0 1 20 -38"/></g></g></svg><span class="side-title" id="sat-title"></span></span></div>
               <div class="side-label">channels <button class="plus" id="chan-new" type="button" aria-label="New channel" aria-expanded="false" title="New channel">+</button></div>
               <div class="dm-new" id="chan-new-row" hidden>
                 <span>#</span>
@@ -901,30 +974,28 @@
             <span class="main-sub" id="main-sub"></span>
           </div>
 
-          <div class="pane" id="global-pane">
-            <div class="composer" id="composer" hidden>
-              <div class="composer-row">
-                <textarea id="post-body" rows="1" maxlength="5000" placeholder="write a post for everyone" aria-label="New post"></textarea>
-              </div>
-              <div class="composer-thumb" id="post-thumb" hidden>
-                <img id="post-thumb-img" alt="">
-                <span id="post-thumb-name"></span>
-                <button class="link" id="post-thumb-x" type="button">remove</button>
-              </div>
-              <div class="composer-bar">
-                <label class="btn file-btn">image<input id="post-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
-                <span class="grow">ctrl + enter to post</span>
-                <button class="btn btn-primary" id="post-send" type="button">post</button>
-              </div>
-            </div>
-            <div class="scroll" id="feed"></div>
-          </div>
-
           <div class="pane" id="chat-pane" hidden>
+            <div class="pins" id="pins" hidden>
+              <button class="pins-btn" id="pins-btn" type="button" aria-expanded="false" aria-controls="pins-list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5l-.7 4.2 2.7 2.6v1.2h-8.9V8.3l2.6-2.6z M8 9.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="pins-count"></span><span class="caret">▾</span></button>
+              <ul class="pins-list" id="pins-list" hidden></ul>
+            </div>
             <div class="scroll" id="msgs-scroll"><div class="msgs" id="msgs"></div></div>
-            <div class="say">
-              <input class="line-input" id="say-input" type="text" maxlength="2000" autocomplete="off" placeholder="message" aria-label="Message">
-              <button class="btn btn-primary" id="say-send" type="button">send</button>
+            <div class="drop" id="drop" hidden><div><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>drop to attach</span></div></div>
+            <div class="compose">
+              <div class="reply-bar" id="reply-bar" hidden>
+                <span class="rb-label">replying to</span><span id="reply-who"></span><span class="rb-text" id="reply-text"></span>
+                <button class="x" id="reply-x" type="button" aria-label="Cancel reply">×</button>
+              </div>
+              <div class="file-chip" id="file-chip" hidden>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span id="file-name"></span><span class="fs" id="file-size"></span>
+                <button class="x" id="file-x" type="button" aria-label="Remove file">×</button>
+              </div>
+              <div class="say">
+                <label class="attach" id="attach" title="Attach a file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><input id="file-input" type="file" aria-label="Attach a file"></label>
+                <span class="prompt" aria-hidden="true">&gt;</span>
+                <input class="line-input" id="say-input" type="text" maxlength="2000" autocomplete="off" placeholder="message" aria-label="Message">
+                <button class="btn btn-primary" id="say-send" type="button">send</button>
+              </div>
             </div>
           </div>
 
@@ -1065,14 +1136,14 @@
       },
       {
         name: "Inside Comms",
-        about: "Global, direct messages and satellites. Log in first.",
-        prepare() { App.openGlobal(); },
+        about: "Direct messages, satellites, replies, files and pins. Log in first.",
+        prepare() { App.openDirect(); },
         steps: [
-          { target: "#rail-global", title: "Arcero global", text: "Global has its own spot at the top. Arcero news and updates go here. Only admins post, and everyone can comment." },
-          { target: "#feed", title: "Posts", text: "Each post can have text and an image. Type under any post and press Enter to comment." },
-          { target: "#rail-direct", title: "Direct messages", text: "One-to-one chats. Open it and press + to message someone by their username." },
-          { target: "#rail-new", title: "Satellites", text: "A satellite is a group chat with its own channels, like a team in Teams. Press this to make one." },
-          { target: "#rail-sats", title: "Your satellites", text: "Every satellite you're in shows up here. A white dot means a channel has something new." },
+          { target: "#rail-direct", title: "Direct messages", text: "One-to-one chats live here. Press + next to direct and type someone's username to start one." },
+          { target: "#rail-new", title: "Satellites", text: "A satellite is a group chat with its own channels, for a team, a project or a client. Press this to make one." },
+          { target: "#rail-sats", title: "Your satellites", text: "Every satellite you're in sits below the line. A white dot means something new." },
+          { target: "#attach", title: "Send a file", text: "Click this to attach a file, or just drop one onto the chat. Images show up as pictures." },
+          { target: "#msgs-scroll", title: "Reply and pin", text: "Hover over a message, or tap it on a phone, to reply to it or pin it. Pinned messages collect in a bar at the top." },
           { target: "#me-btn", title: "You", text: "Click your initial to change your colour or log out." },
           { target: "#help-btn", title: "Me, any time", text: "Press ? or click this whenever you need me." },
         ],
@@ -1080,19 +1151,18 @@
     ],
 
     faq: [
-      { q: "How do I message someone?", a: "Log in, click Direct in the rail on the left, press + and type their username, then press Enter." },
+      { q: "How do I message someone?", a: "Click direct in the rail on the left, press + and type their username, then press Enter." },
       { q: "What's a satellite?", a: "A group chat with its own channels, like a team. Whoever makes it is the owner and can add channels and people." },
-      { q: "How do I make a satellite?", a: "Click the dashed + in the rail, give it a name and press create. It starts with a #general channel." },
-      { q: "How do I add people or channels to a satellite?", a: "Open the satellite. If you're the owner, press + next to Channels or Members and type a name." },
+      { q: "How do I make a satellite?", a: "Click the dashed + under satellites, give it a name and press create. It starts with a #general channel." },
+      { q: "How do I add people or channels to a satellite?", a: "Open the satellite. If you're the owner, press + next to channels or members and type a name." },
+      { q: "How do I reply to a message?", a: "Hover over it (or tap it on a phone) and press reply. Your message shows a link back to the one you replied to." },
+      { q: "How do I send a file?", a: "Click the file button next to the message box, drop a file onto the chat, or paste an image. Files can be up to 25 MB." },
+      { q: "Who can open the files I send?", a: "Only the person you're messaging, or the members of that satellite." },
+      { q: "How do pins work?", a: "Hover over a message and press pin. Everyone in the chat sees it in the pinned bar at the top. Press unpin to take it off." },
       { q: "Can I leave a satellite?", a: "Yes. Open it and press leave satellite at the bottom. The owner can delete the whole satellite instead." },
-      { q: "What's global?", a: "The Arcero updates channel. Admins post news and new features there, and everyone can comment underneath." },
-      { q: "Can I post in global?", a: "Only admins can make posts. Anyone signed in can comment under them." },
+      { q: "Can I change my colour later?", a: "Yes. Click your initial at the bottom of the rail and pick a new colour. It saves straight away." },
       { q: "Do I need to confirm my email?", a: "Yes. After you create an account, open the link we email you, then log in. Check spam if it doesn't turn up in a minute or two." },
-      { q: "What can my username be?", a: "3 to 20 characters: lowercase letters, numbers and underscores. Each username can only belong to one person." },
-      { q: "Can I change my colour later?", a: "Yes. Click your name at the bottom of the sidebar and pick a new colour. It saves straight away." },
-      { q: "Can I change my username?", a: "Not yet. Pick one you're happy to keep." },
       { q: "I forgot my password.", a: "Open forgot password, type your email and press send. Open the link we email you, and the console will ask for a new password." },
-      { q: "Who can read my direct messages?", a: "Only you and the person you're talking to." },
       { q: "It says demo. What does that mean?", a: "The page couldn't reach the Arcero Comms server, so it's running a pretend version that lives only in your browser." },
     ],
   };
@@ -1295,7 +1365,7 @@
           .order("created_at", { ascending: false }).limit(300));
         return rows.reverse();
       },
-      async sendDm(recipient, body) { return q(sb.from("comms_dms").insert({ recipient, body }).select().single()); },
+      async sendDm(recipient, body, extra) { return q(sb.from("comms_dms").insert(Object.assign({ recipient, body }, extra)).select().single()); },
       // Global
       async posts() { return q(sb.from("comms_posts").select("*").order("created_at", { ascending: false }).limit(50)); },
       async comments(ids) { return ids.length ? q(sb.from("comms_comments").select("*").in("post_id", ids).order("created_at", { ascending: true })) : []; },
@@ -1327,16 +1397,23 @@
         const rows = await q(sb.from("comms_channel_messages").select("*").eq("channel_id", channel_id).order("created_at", { ascending: false }).limit(300));
         return rows.reverse();
       },
-      async sendChan(channel_id, body) { return q(sb.from("comms_channel_messages").insert({ channel_id, body }).select().single()); },
+      async sendChan(channel_id, body, extra) { return q(sb.from("comms_channel_messages").insert(Object.assign({ channel_id, body }, extra)).select().single()); },
+      async pin(kind, id, on) {
+        const t = kind === "dm" ? "comms_dms" : "comms_channel_messages";
+        return q(sb.from(t).update({ pinned_at: on ? new Date().toISOString() : null }).eq("id", id).select().single());
+      },
+      async upload(path, file) { await q(sb.storage.from("comms-files").upload(path, file, { contentType: file.type || "application/octet-stream" })); },
+      async fileUrl(path, name, download) {
+        const r = await q(sb.storage.from("comms-files").createSignedUrl(path, 3600, download ? { download: name || true } : undefined));
+        return r.signedUrl;
+      },
       subscribe(h) {
         const on = (ch, event, table, fn) => ch.on("postgres_changes", { event, schema: "public", table }, (p) => fn(event === "DELETE" ? p.old : p.new));
         const ch = sb.channel("comms-" + Math.random().toString(36).slice(2));
         on(ch, "INSERT", "comms_dms", h.dm);
-        on(ch, "INSERT", "comms_posts", h.post);
-        on(ch, "DELETE", "comms_posts", (o) => h.postGone(o.id));
-        on(ch, "INSERT", "comms_comments", h.comment);
-        on(ch, "DELETE", "comms_comments", (o) => h.commentGone(o.id));
+        on(ch, "UPDATE", "comms_dms", h.msgUpd);
         on(ch, "INSERT", "comms_channel_messages", h.chanMsg);
+        on(ch, "UPDATE", "comms_channel_messages", h.msgUpd);
         on(ch, "INSERT", "comms_sat_members", h.memberIn);
         on(ch, "DELETE", "comms_sat_members", h.memberOut);
         on(ch, "INSERT", "comms_channels", h.chanIn);
@@ -1348,7 +1425,7 @@
     };
 
     const Demo = (() => {
-      const K = "arcero.comms.demo.v3";
+      const K = "arcero.comms.demo.v4";
       const now = () => new Date().toISOString();
       function seed() {
         const d = { seq: 100, users: {}, dms: [], posts: [], comments: [], sats: [], members: [], channels: [], cmsgs: [], me: null };
@@ -1394,8 +1471,8 @@
         async setColour(hex) { const d = read(); d.users[mine()].colour = hex; write(d); },
         async dmIndex() { return read().dms.filter((m) => m.sender === mine() || m.recipient === mine()).reverse(); },
         async dms(other) { const me = mine(); return read().dms.filter((m) => (m.sender === me && m.recipient === other) || (m.sender === other && m.recipient === me)); },
-        async sendDm(recipient, body) {
-          const d = read(); const m = { id: d.seq++, sender: mine(), recipient, body, created_at: now() };
+        async sendDm(recipient, body, extra) {
+          const d = read(); const m = Object.assign({ id: d.seq++, sender: mine(), recipient, body, created_at: now() }, extra);
           d.dms.push(m); write(d);
           if (recipient === "demo-t1ck") setTimeout(() => {
             const d2 = read(); const r = { id: d2.seq++, sender: "demo-t1ck", recipient: m.sender, body: "beep. (this is a demo, I'm not really here)", created_at: now() };
@@ -1442,7 +1519,16 @@
         },
         async removeMember(satellite_id, user_id) { const d = read(); d.members = d.members.filter((m) => !(m.satellite_id === satellite_id && m.user_id === user_id)); write(d); },
         async chanMsgs(channel_id) { return read().cmsgs.filter((m) => m.channel_id === channel_id); },
-        async sendChan(channel_id, body) { const d = read(); const m = { id: d.seq++, channel_id, author: mine(), body, created_at: now() }; d.cmsgs.push(m); write(d); return m; },
+        async sendChan(channel_id, body, extra) { const d = read(); const m = Object.assign({ id: d.seq++, channel_id, author: mine(), body, created_at: now() }, extra); d.cmsgs.push(m); write(d); return m; },
+        async pin(kind, id, on) {
+          const d = read(); const m = (kind === "dm" ? d.dms : d.cmsgs).find((x) => x.id === id);
+          m.pinned_at = on ? now() : null; m.pinned_by = on ? mine() : null; write(d); return Object.assign({}, m);
+        },
+        async upload(path, file) {
+          const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+          const d = read(); d.files = d.files || {}; d.files[path] = url; write(d);
+        },
+        async fileUrl(path) { const u = (read().files || {})[path]; if (!u) throw new Error("file not found"); return u; },
         subscribe(h) { hooks = h; return () => (hooks = null); },
       };
     })();
@@ -1569,7 +1655,7 @@
     // =========================================================
     const people = new Map();
     const blank = () => ({
-      space: "global", sat: null, target: null,
+      space: "direct", sat: null, target: null,
       partners: new Map(), unreadDm: new Set(), unreadChan: new Set(),
       sats: new Map(),
       posts: new Map(), comments: new Map(), loadedPosts: false,
@@ -1630,12 +1716,10 @@
       paintMe();
       $("#me-admin").hidden = !me.is_admin;
       $("#me-email").textContent = user.email || "";
-      $("#composer").hidden = !me.is_admin;
       swatches($("#me-swatches"), () => state.me.colour, saveColour);
 
-      view.unsub = DB.subscribe({ dm: onDm, post: onPost, postGone: onPostGone, comment: onComment, commentGone: onCommentGone,
-        chanMsg: onChanMsg, memberIn: onMemberIn, memberOut: onMemberOut, chanIn: onChanIn, chanOut: onChanOut, satOut: (o) => dropSat(o.id) });
-      openGlobal();
+      view.unsub = DB.subscribe({ dm: onDm, chanMsg: onChanMsg, msgUpd: onMsgUpdate,
+        memberIn: onMemberIn, memberOut: onMemberOut, chanIn: onChanIn, chanOut: onChanOut, satOut: (o) => dropSat(o.id) });
       try {
         const idx = await DB.dmIndex();
         idx.forEach((m) => {
@@ -1649,6 +1733,7 @@
         await loadSatDetails(sats);
       } catch (e) { fail(e); }
       renderRail();
+      openDirect();
     }
 
     async function loadSatDetails(sats) {
@@ -1675,7 +1760,7 @@
       Object.assign(view, blank());
       people.clear();
       state.user = null; state.me = null;
-      ["#feed", "#msgs", "#dm-list", "#chan-list", "#mem-list", "#rail-sats"].forEach((s) => ($(s).textContent = ""));
+      ["#msgs", "#dm-list", "#chan-list", "#mem-list", "#rail-sats"].forEach((s) => ($(s).textContent = ""));
       el.appView.hidden = true; el.authView.hidden = false;
       el.console.classList.remove("in");
       toggleMe(false);
@@ -1707,18 +1792,16 @@
 
     // ---------- Layout: rail, panel, main ----------
     const PANELS = { direct: "#panel-direct", sat: "#panel-sat", new: "#panel-new" };
-    const PANES = ["#global-pane", "#chat-pane", "#hint-pane"];
+    const PANES = ["#chat-pane", "#hint-pane"];
     function showSpace(space) {
       view.space = space;
-      el.appView.classList.toggle("is-global", space === "global");
       Object.entries(PANELS).forEach(([k, sel]) => ($(sel).hidden = k !== space));
       toggleMe(false);
       renderRail();
     }
     function showPane(sel) { PANES.forEach((p) => ($(p).hidden = p !== sel)); }
-    function setHead(pre, nameNode, sub, global) {
-      const head = $("#main-head"), t = $("#main-title");
-      head.classList.toggle("global", !!global);
+    function setHead(pre, nameNode, sub) {
+      const t = $("#main-title");
       t.textContent = "";
       if (pre) t.append(make("span", "pre", pre));
       t.append(nameNode);
@@ -1746,7 +1829,6 @@
       if (dot) btn.append(make("span", "dot"));
     }
     function renderRail() {
-      railBtn($("#rail-global"), view.space === "global", false);
       railBtn($("#rail-direct"), view.space === "direct", view.unreadDm.size > 0);
       railBtn($("#rail-new"), view.space === "new", false);
       const box = $("#rail-sats");
@@ -1760,7 +1842,6 @@
         box.append(b);
       });
     }
-    $("#rail-global").addEventListener("click", () => openGlobal());
     $("#rail-direct").addEventListener("click", () => openDirect());
     $("#rail-new").addEventListener("click", () => openNewSat());
 
@@ -1787,143 +1868,16 @@
     }
     const cleanChan = (v) => v.toLowerCase().replace(/^#/, "").replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "");
 
-    // ---------- Global ----------
-    async function openGlobal() {
-      if (!state.me) return;
-      showSpace("global");
-      view.target = null;
-      showMain(true);
-      showPane("#global-pane");
-      const t = make("span"); t.innerHTML = MARK; t.append(document.createTextNode("Arcero global"));
-      t.style.display = "contents";
-      setHead("", t, state.me.is_admin ? "you can post here. everyone can comment." : "news and updates from arcero. comment under any post.", true);
-      if (view.loadedPosts) return;
-      view.loadedPosts = true;
-      const feed = $("#feed");
-      feed.textContent = "";
-      feed.append(make("p", "empty-line", "loading posts…"));
-      try {
-        const posts = await DB.posts();
-        const comments = await DB.comments(posts.map((p) => p.id));
-        await ensurePeople(posts.map((p) => p.author).concat(comments.map((c) => c.author)));
-        feed.textContent = "";
-        if (!posts.length) feed.append(make("p", "empty-line", state.me.is_admin ? "no posts yet. write the first one above." : "no posts yet."));
-        posts.forEach((p) => feed.append(postEl(p)));
-        comments.forEach((c) => addCommentEl(c));
-      } catch (e) { view.loadedPosts = false; feed.textContent = ""; feed.append(make("p", "empty-line", "couldn't load posts.")); fail(e); }
-    }
-
-    function postEl(p) {
-      const a = make("article", "post");
-      a.dataset.id = p.id;
-      const head = make("div", "post-head");
-      head.append(nameTag(p.author, true), make("time", null, when(p.created_at)));
-      if (state.me.is_admin) {
-        const x = make("button", "x", "delete"); x.type = "button";
-        x.addEventListener("click", async () => {
-          if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "sure? click again"; setTimeout(() => { x.dataset.sure = ""; x.textContent = "delete"; }, 3000); return; }
-          try { await DB.delPost(p.id); onPostGone(p.id); status("post deleted"); } catch (e) { fail(e); }
-        });
-        head.append(x);
-      }
-      a.append(head);
-      if (p.body) a.append(make("p", "post-body", p.body));
-      if (p.image_url && /^(https:|data:image\/)/.test(p.image_url)) {
-        const img = make("img", "post-img"); img.src = p.image_url; img.alt = ""; img.loading = "lazy";
-        img.addEventListener("click", () => { if (/^https:/.test(p.image_url)) window.open(p.image_url, "_blank", "noopener"); });
-        a.append(img);
-      }
-      const list = make("ul", "cmts");
-      const inRow = make("li", "cmt-in");
-      const inp = make("input", "line-input");
-      inp.type = "text"; inp.maxLength = 1000; inp.placeholder = "comment"; inp.setAttribute("aria-label", "Comment on this post");
-      inp.addEventListener("keydown", async (e) => {
-        if (e.key !== "Enter") return;
-        e.preventDefault();
-        const body = inp.value.trim(); if (!body) return;
-        inp.disabled = true;
-        try { const c = await DB.addComment(p.id, body); inp.value = ""; addCommentEl(c); }
-        catch (err) { fail(err); }
-        finally { inp.disabled = false; inp.focus(); }
-      });
-      inRow.append(inp);
-      list.append(inRow);
-      a.append(list);
-      view.posts.set(p.id, a);
-      return a;
-    }
-
-    function addCommentEl(c) {
-      if (view.comments.has(c.id)) return;
-      const post = view.posts.get(c.post_id); if (!post) return;
-      const li = make("li", "cmt");
-      li.append(nameTag(c.author, true), make("span", "cmt-body", c.body), make("time", null, when(c.created_at)));
-      if (state.me.is_admin || c.author === state.me.id) {
-        const x = make("button", "x", "×"); x.type = "button"; x.title = "Delete comment"; x.setAttribute("aria-label", "Delete comment");
-        x.addEventListener("click", async () => { try { await DB.delComment(c.id); onCommentGone(c.id); } catch (e) { fail(e); } });
-        li.append(x);
-      }
-      const list = post.querySelector(".cmts");
-      list.insertBefore(li, list.lastElementChild);
-      view.comments.set(c.id, li);
-    }
-
-    async function onPost(p) {
-      if (!view.loadedPosts || view.posts.has(p.id)) return;
-      await ensurePeople([p.author]).catch(() => {});
-      const feed = $("#feed");
-      const empty = feed.querySelector(".empty-line"); if (empty) empty.remove();
-      feed.prepend(postEl(p));
-      if (view.space !== "global") status("new post in global");
-    }
-    function onPostGone(id) { const a = view.posts.get(id); if (a) a.remove(); view.posts.delete(id); }
-    async function onComment(c) {
-      if (view.comments.has(c.id)) return;
-      await ensurePeople([c.author]).catch(() => {});
-      addCommentEl(c);
-    }
-    function onCommentGone(id) { const li = view.comments.get(id); if (li) li.remove(); view.comments.delete(id); }
-
-    // Composer (admins)
-    const postBody = $("#post-body"), postFile = $("#post-file"), postSend = $("#post-send");
-    let file = null, thumbUrl = "";
-    const grow = () => { postBody.style.height = "auto"; postBody.style.height = Math.min(220, postBody.scrollHeight) + "px"; };
-    postBody.addEventListener("input", grow);
-    postBody.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendPost(); } });
-    function setFile(f) {
-      if (thumbUrl) URL.revokeObjectURL(thumbUrl);
-      file = f || null; thumbUrl = "";
-      $("#post-thumb").hidden = !file;
-      if (file) { thumbUrl = URL.createObjectURL(file); $("#post-thumb-img").src = thumbUrl; $("#post-thumb-name").textContent = file.name; }
-      postFile.value = "";
-    }
-    postFile.addEventListener("change", () => {
-      const f = postFile.files[0]; if (!f) return;
-      if (f.size > 5 * 1024 * 1024) { postFile.value = ""; return status("images can be up to 5 MB", true); }
-      setFile(f);
-    });
-    $("#post-thumb-x").addEventListener("click", () => setFile(null));
-    postSend.addEventListener("click", sendPost);
-    async function sendPost() {
-      const body = postBody.value.trim();
-      if (!body && !file) return postBody.focus();
-      postSend.classList.add("busy"); postSend.textContent = file ? "uploading…" : "posting…";
-      try {
-        const p = await DB.addPost(body, file);
-        postBody.value = ""; grow(); setFile(null);
-        onPost(p);
-        status("posted");
-      } catch (e) { fail(e); }
-      finally { postSend.classList.remove("busy"); postSend.textContent = "post"; }
-    }
-
     // ---------- Direct ----------
     function openDirect() {
       showSpace("direct");
       renderPartners();
       const last = view.target && view.target.kind === "dm" ? view.target.id : null;
       if (last) openChat({ kind: "dm", id: last });
-      else { showMain(false); hint("pick someone on the left, or press + to message someone new.", "direct"); }
+      else {
+        showMain(false);
+        hint(view.partners.size ? "pick someone on the left to carry on a chat." : "welcome to comms. press + next to direct to message someone, or make a satellite for your team.", "direct");
+      }
     }
     function renderPartners() {
       const list = $("#dm-list");
@@ -2081,7 +2035,7 @@
       const s = view.sats.get(id); if (!s) return;
       s.channels.forEach((c, cid) => view.unreadChan.delete(cid));
       view.sats.delete(id);
-      if (view.space === "sat" && view.sat === id) openGlobal();
+      if (view.space === "sat" && view.sat === id) openDirect();
       else renderRail();
     }
 
@@ -2129,6 +2083,19 @@
 
     // ---------- Chat (direct messages and satellite channels) ----------
     const msgs = $("#msgs"), msgsScroll = $("#msgs-scroll"), say = $("#say-input");
+    const ICON = {
+      file: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h5L12.5 5v9.5h-8.5z M9 1.5V5h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+      pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5l-.7 4.2 2.7 2.6v1.2h-8.9V8.3l2.6-2.6z M8 9.5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+      reply: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3.5 2.5 7.5l4 4 M2.5 7.5h7a4 4 0 0 1 4 4v1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    };
+    const icon = (k) => { const s = make("span", "ic"); s.innerHTML = ICON[k]; return s; };
+    const sizeText = (n) => (n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB");
+    const snippet = (m) => (m.body ? m.body.replace(/\s+/g, " ").slice(0, 90) : m.file_name ? "file: " + m.file_name : "");
+    const who = (m) => m.sender || m.author;
+    const nameOf = (id) => (people.get(id) || {}).username || "someone";
+    const chat = { data: new Map(), els: new Map(), reply: null, file: null };
+    const MAX_FILE = demo ? 1.5 * 1048576 : 25 * 1048576;
+
     function satOfChan(id) { for (const s of view.sats.values()) if (s.channels.has(id)) return s; return null; }
 
     async function openChat(target) {
@@ -2139,7 +2106,7 @@
         view.unreadDm.delete(target.id);
         if (view.space !== "direct") showSpace("direct");
         setHead("@", nameTag(target.id), "direct message");
-        say.placeholder = "message @" + ((people.get(target.id) || {}).username || "");
+        say.placeholder = "message @" + nameOf(target.id);
         renderPartners();
       } else {
         const s = satOfChan(target.id); if (!s) return;
@@ -2152,51 +2119,227 @@
         renderSatPanel();
       }
       renderRail();
-      msgs.textContent = ""; view.msgIds.clear(); view.lastDay = "";
+      clearReply(); setPending(null);
+      msgs.textContent = ""; chat.data.clear(); chat.els.clear(); view.lastDay = "";
+      $("#pins-list").hidden = true; $("#pins-btn").setAttribute("aria-expanded", "false");
+      renderPins();
       msgs.append(make("p", "empty-line", "loading…"));
       say.focus();
       try {
         const rows = target.kind === "dm" ? await DB.dms(target.id) : await DB.chanMsgs(target.id);
         if (view.target !== target) return;
-        await ensurePeople(rows.map((m) => m.sender || m.author));
+        await ensurePeople(rows.map(who));
         msgs.textContent = "";
         if (!rows.length) msgs.append(make("p", "empty-line", target.kind === "dm" ? "no messages yet. say hi." : "nothing here yet. start the conversation."));
+        rows.forEach((r) => chat.data.set(r.id, r));
         rows.forEach(addMsg);
+        renderPins();
         msgsScroll.scrollTop = msgsScroll.scrollHeight;
       } catch (e) { fail(e); }
     }
-    function addMsg(m) {
-      if (view.msgIds.has(m.id)) return;
-      view.msgIds.add(m.id);
-      const empty = msgs.querySelector(".empty-line"); if (empty) empty.remove();
-      const d = new Date(m.created_at), day = dayName(d);
-      if (day !== view.lastDay) { msgs.append(make("div", "day", "— " + day + " —")); view.lastDay = day; }
-      const who = m.sender || m.author;
-      const row = make("div", "msg");
-      row.append(make("time", null, clock(d)), nameTag(who), make("span", "msg-body", m.body));
-      const stick = msgsScroll.scrollHeight - msgsScroll.scrollTop - msgsScroll.clientHeight < 60;
-      msgs.append(row);
-      if (stick || who === state.me.id) msgsScroll.scrollTop = msgsScroll.scrollHeight;
+
+    function actBtn(k, label, fn) {
+      const b = make("button"); b.type = "button"; b.title = label; b.setAttribute("aria-label", label);
+      b.append(icon(k), make("span", null, label));
+      b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+      return b;
     }
+
+    function msgEl(m) {
+      const d = new Date(m.created_at);
+      const row = make("div", "msg" + (m.pinned_at ? " pinned" : ""));
+      row.dataset.id = m.id;
+      const main = make("div", "msg-main");
+      if (m.reply_to) {
+        const src = chat.data.get(m.reply_to);
+        const qb = make("button", "msg-quote"); qb.type = "button";
+        qb.append(icon("reply"));
+        if (src) qb.append(nameTag(who(src)), make("span", "qt", snippet(src)));
+        else qb.append(make("span", "qt", "an earlier message"));
+        qb.addEventListener("click", (e) => { e.stopPropagation(); jumpTo(m.reply_to); });
+        main.append(qb);
+      }
+      const line = make("div", "msg-line");
+      line.append(nameTag(who(m)));
+      if (m.body) line.append(make("span", "msg-body", m.body));
+      if (m.pinned_at) { const p = icon("pin"); p.classList.add("msg-pin"); p.title = "pinned"; line.append(p); }
+      main.append(line);
+      if (m.file_path) main.append(fileEl(m));
+      const acts = make("div", "msg-acts");
+      acts.append(actBtn("reply", "reply", () => startReply(m.id)), actBtn("pin", m.pinned_at ? "unpin" : "pin", () => togglePin(m.id)));
+      row.append(make("time", null, clock(d)), main, acts);
+      row.addEventListener("click", (e) => {
+        if (e.target.closest("button, a, img")) return;
+        document.querySelectorAll(".msg.focus").forEach((x) => x !== row && x.classList.remove("focus"));
+        row.classList.toggle("focus");
+      });
+      return row;
+    }
+
+    function addMsg(m) {
+      if (chat.els.has(m.id)) return;
+      chat.data.set(m.id, m);
+      const empty = msgs.querySelector(".empty-line"); if (empty) empty.remove();
+      const day = dayName(new Date(m.created_at));
+      if (day !== view.lastDay) { msgs.append(make("div", "day", "— " + day + " —")); view.lastDay = day; }
+      const stick = msgsScroll.scrollHeight - msgsScroll.scrollTop - msgsScroll.clientHeight < 60;
+      const row = msgEl(m);
+      msgs.append(row);
+      chat.els.set(m.id, row);
+      if (m.pinned_at) renderPins();
+      if (stick || who(m) === state.me.id) msgsScroll.scrollTop = msgsScroll.scrollHeight;
+    }
+
+    function jumpTo(id) {
+      const el = chat.els.get(id);
+      if (!el) return status("that message is further back than this chat has loaded");
+      el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+      el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    }
+
+    // Files
+    function fileEl(m) {
+      if (/^image\//.test(m.file_type || "")) {
+        const img = make("img", "file-img");
+        img.alt = m.file_name || "image"; img.title = m.file_name || "";
+        img.addEventListener("load", () => {
+          const gap = msgsScroll.scrollHeight - msgsScroll.scrollTop - msgsScroll.clientHeight;
+          if (gap < img.offsetHeight + 80) msgsScroll.scrollTop = msgsScroll.scrollHeight;
+        });
+        DB.fileUrl(m.file_path, m.file_name, false).then((u) => (img.src = u)).catch(() => img.replaceWith(fileBtn(m)));
+        img.addEventListener("click", () => openFile(m, false));
+        return img;
+      }
+      return fileBtn(m);
+    }
+    function fileBtn(m) {
+      const b = make("button", "file"); b.type = "button"; b.title = "Download " + (m.file_name || "file");
+      b.append(icon("file"), make("span", "fn", m.file_name || "file"), make("span", "fs", m.file_size ? sizeText(m.file_size) : ""));
+      b.addEventListener("click", () => openFile(m, true));
+      return b;
+    }
+    async function openFile(m, download) {
+      if (download || demo) {
+        try {
+          const u = await DB.fileUrl(m.file_path, m.file_name, true);
+          const a = make("a"); a.href = u; a.download = m.file_name || "file"; a.rel = "noopener";
+          document.body.append(a); a.click(); a.remove();
+        } catch (e) { fail(e); }
+        return;
+      }
+      const w = window.open("about:blank", "_blank");
+      try { const u = await DB.fileUrl(m.file_path, m.file_name, false); if (w) w.location.href = u; else location.href = u; }
+      catch (e) { if (w) w.close(); fail(e); }
+    }
+    function setPending(f) {
+      if (f && f.size > MAX_FILE) { status("files can be up to " + (demo ? "1.5" : "25") + " MB", true); f = null; }
+      chat.file = f || null;
+      $("#file-chip").hidden = !chat.file;
+      if (chat.file) { $("#file-name").textContent = chat.file.name; $("#file-size").textContent = sizeText(chat.file.size); }
+      $("#file-input").value = "";
+    }
+    $("#file-input").addEventListener("change", (e) => { setPending(e.target.files[0]); say.focus(); });
+    $("#file-x").addEventListener("click", () => { setPending(null); say.focus(); });
+    say.addEventListener("paste", (e) => {
+      const f = e.clipboardData && [...e.clipboardData.files][0];
+      if (f) { e.preventDefault(); setPending(f); }
+    });
+    const pane = $("#chat-pane"), drop = $("#drop");
+    let dragN = 0;
+    const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+    pane.addEventListener("dragenter", (e) => { if (!view.target || !hasFiles(e)) return; e.preventDefault(); dragN++; drop.hidden = false; });
+    pane.addEventListener("dragover", (e) => { if (!drop.hidden) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+    pane.addEventListener("dragleave", () => { if (--dragN <= 0) { dragN = 0; drop.hidden = true; } });
+    pane.addEventListener("drop", (e) => {
+      if (drop.hidden) return;
+      e.preventDefault(); dragN = 0; drop.hidden = true;
+      const f = e.dataTransfer.files[0]; if (f) setPending(f);
+      say.focus();
+    });
+
+    // Replies
+    function startReply(id) {
+      const m = chat.data.get(id); if (!m) return;
+      chat.reply = id;
+      const w = $("#reply-who"); w.textContent = ""; w.append(nameTag(who(m)));
+      $("#reply-text").textContent = snippet(m);
+      $("#reply-bar").hidden = false;
+      say.focus();
+    }
+    function clearReply() { chat.reply = null; $("#reply-bar").hidden = true; }
+    $("#reply-x").addEventListener("click", () => { clearReply(); say.focus(); });
+
+    // Pins
+    async function togglePin(id) {
+      const m = chat.data.get(id); if (!m || !view.target) return;
+      try {
+        const r = await DB.pin(view.target.kind, id, !m.pinned_at);
+        onMsgUpdate(r);
+        status(r.pinned_at ? "pinned" : "unpinned");
+      } catch (e) { fail(e); }
+    }
+    function inOpenChat(r) {
+      const t = view.target; if (!t) return false;
+      if (t.kind === "chan") return r.channel_id === t.id;
+      return r.channel_id === undefined && (r.sender === t.id || r.recipient === t.id);
+    }
+    function onMsgUpdate(r) {
+      if (!r || !inOpenChat(r) || !chat.data.has(r.id)) return;
+      const m = chat.data.get(r.id);
+      m.pinned_at = r.pinned_at; m.pinned_by = r.pinned_by;
+      const el = chat.els.get(r.id);
+      if (el) { const fresh = msgEl(m); el.replaceWith(fresh); chat.els.set(r.id, fresh); }
+      renderPins();
+    }
+    function renderPins() {
+      const pinned = [...chat.data.values()].filter((m) => m.pinned_at).sort((a, b) => (a.pinned_at < b.pinned_at ? 1 : -1));
+      $("#pins").hidden = !pinned.length;
+      $("#pins-count").textContent = pinned.length + " pinned";
+      const list = $("#pins-list"); list.textContent = "";
+      pinned.forEach((m) => {
+        const li = make("li"); const b = make("button"); b.type = "button";
+        b.append(nameTag(who(m)), make("span", "pt", snippet(m)));
+        b.addEventListener("click", () => jumpTo(m.id));
+        li.append(b); list.append(li);
+      });
+      if (!pinned.length) list.hidden = true;
+    }
+    $("#pins-btn").addEventListener("click", () => {
+      const l = $("#pins-list"); l.hidden = !l.hidden;
+      $("#pins-btn").setAttribute("aria-expanded", String(!l.hidden));
+    });
+
+    // Send
+    const sendBtn = $("#say-send");
     async function sendMsg() {
       const body = say.value.trim();
-      const target = view.target;
-      if (!body || !target) return;
+      const target = view.target, f = chat.file, reply = chat.reply;
+      if ((!body && !f) || !target || sendBtn.classList.contains("busy")) return;
+      sendBtn.classList.add("busy"); if (f) sendBtn.textContent = "uploading…";
       say.value = "";
       try {
-        if (target.kind === "dm") {
-          const m = await DB.sendDm(target.id, body);
-          if (view.target === target) addMsg(m);
-          view.partners.set(target.id, m.created_at);
-          renderPartners();
-        } else {
-          const m = await DB.sendChan(target.id, body);
-          if (view.target === target) addMsg(m);
+        const extra = {};
+        if (reply) extra.reply_to = reply;
+        if (f) {
+          const uid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+          const safe = (f.name || "file").replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
+          const folder = target.kind === "dm" ? "dm/" + [state.me.id, target.id].sort().join("_") : "chan/" + target.id;
+          const path = folder + "/" + uid + "-" + safe;
+          await DB.upload(path, f);
+          Object.assign(extra, { file_path: path, file_name: (f.name || "file").slice(0, 200), file_size: f.size, file_type: f.type || null });
         }
+        const m = target.kind === "dm" ? await DB.sendDm(target.id, body, extra) : await DB.sendChan(target.id, body, extra);
+        clearReply(); setPending(null);
+        if (view.target === target) addMsg(m);
+        if (target.kind === "dm") { view.partners.set(target.id, m.created_at); renderPartners(); }
       } catch (e) { say.value = body; fail(e); }
+      finally { sendBtn.classList.remove("busy"); sendBtn.textContent = "send"; say.focus(); }
     }
-    say.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendMsg(); } });
-    $("#say-send").addEventListener("click", sendMsg);
+    say.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); sendMsg(); }
+      else if (e.key === "Escape" && (chat.reply || chat.file)) { e.stopPropagation(); clearReply(); setPending(null); }
+    });
+    sendBtn.addEventListener("click", sendMsg);
 
     async function onDm(m) {
       if (!state.me) return;
@@ -2206,7 +2349,7 @@
       await ensurePeople([other]).catch(() => {});
       view.partners.set(other, m.created_at);
       if (view.target && view.target.kind === "dm" && view.target.id === other) addMsg(m);
-      else if (m.sender !== me) { view.unreadDm.add(other); status("new message from @" + ((people.get(other) || {}).username || "someone")); }
+      else if (m.sender !== me) { view.unreadDm.add(other); status("new message from @" + nameOf(other)); }
       if (view.space === "direct") renderPartners();
       renderRail();
     }
@@ -2222,6 +2365,7 @@
     }
 
     // =========================================================
+    // =========================================================
     // Boot
     // =========================================================
     function linkStatus(on, text) {
@@ -2233,7 +2377,7 @@
 
     function boot() {
       setMode(state.recovering ? "recovery" : "create");
-      log("arcero comms 0.3", "dim");
+      log("arcero comms 0.4", "dim");
       if (demo) {
         linkStatus(false, "demo");
         if (linked && !window.supabase) log("couldn't reach supabase. running as a demo, nothing leaves this browser.", "err");
@@ -2264,7 +2408,7 @@
     }
     boot();
 
-    return { setMode, openGlobal };
+    return { setMode, openDirect };
   })();
 
   // =========================================================
