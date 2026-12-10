@@ -879,6 +879,95 @@
   @media (max-width: 520px) { .lic-btn .lic-word { display: none; } .lic-btn { padding: 0 10px; } .product { display: none; } }
   @media (prefers-reduced-motion: reduce) { .lic-card, .lic-btn.active .lic-dot { animation: none; } }
 
+  .lic-admin-link { margin-top: 12px; font-size: 13px; }
+  .me-links { display: flex; gap: 16px; }
+
+  /* Drafts */
+  .draft-tag { margin-left: auto; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5a5a5a; }
+  .chan .draft-tag + .dot { margin-left: 8px; }
+
+  /* Profile card */
+  .uname[data-uid], .av[data-uid], .mention[data-uid] { cursor: pointer; }
+  .chan .uname[data-uid], .rail .av { cursor: inherit; }
+  .av.lg { width: 56px; height: 56px; border-radius: 12px; font-size: 22px; }
+  .pcard {
+    position: fixed; z-index: 55;
+    width: 290px; max-width: calc(100vw - 24px);
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid #333; border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .7);
+    animation: snap-in .15s steps(3);
+  }
+  .pc-top { display: flex; align-items: center; gap: 14px; }
+  .pc-who { min-width: 0; }
+  .pc-name { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+  .pc-meta { margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .pc-label { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #5a5a5a; }
+  .pc-sats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pc-sat {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; background: none; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--sc, #fff) 50%, #333);
+    color: var(--sc, var(--fg)); font-size: 12px; font-weight: 500;
+  }
+  .pc-sat:hover { border-color: var(--sc, var(--fg)); }
+  .pc-sat .tag { font-size: 9px; padding: 0 4px; }
+  .pc-acts { display: flex; gap: 8px; margin-top: 16px; }
+  .pc-acts .btn { padding: 8px 14px; font-size: 13px; }
+
+  /* Links in messages and their preview cards */
+  .msg-link { color: var(--fg); text-decoration: underline; text-decoration-color: #5a5a5a; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .msg-link:hover { text-decoration-color: var(--fg); }
+  .lc-slot:empty { display: none; }
+  .link-card {
+    display: flex; align-items: stretch; gap: 14px;
+    max-width: 520px; margin-top: 6px; padding: 12px 14px;
+    border: 1px solid #333; border-left: 3px solid #5a5a5a; border-radius: 8px;
+    color: inherit; text-decoration: none;
+    transition: border-color .15s;
+  }
+  .link-card:hover { border-color: #5a5a5a; border-left-color: var(--fg); }
+  .lc-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .lc-site { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+  .lc-title { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .lc-desc { font-size: 13px; color: #bdbdbd; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lc-img { flex: none; width: 96px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #0b0b0b; }
+  .link-card > .ic svg { width: 26px; height: 26px; color: var(--muted); }
+
+  /* Licence admin */
+  .lic-admin { max-width: 860px; }
+  .adm-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 46px; }
+  .adm-label { font-size: 13px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 13px; border: 1px solid #333; border-radius: 999px; background: none;
+    font-size: 13px; font-weight: 500; color: #bdbdbd; cursor: pointer;
+    transition: border-color .15s, background-color .15s, color .15s;
+  }
+  .chip:hover { border-color: var(--fg); color: var(--fg); }
+  .chip[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .chip-input {
+    width: 92px; padding: 6px 12px; border: 1px dashed #3a3a3a; border-radius: 999px; background: none;
+    font-size: 13px; outline: none;
+  }
+  .chip-input:focus, .chip-input.on { border-style: solid; border-color: var(--fg); }
+  .adm-go { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding-left: 82px; }
+  .adm-go .set-hint { margin: 0; }
+  .card-block { display: flex; flex-direction: column; gap: 12px; }
+  .card-canvas { display: block; width: 100%; max-width: 640px; height: auto; border-radius: 12px; }
+  .card-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .card-acts .btn { padding: 8px 14px; font-size: 13px; }
+  .adm-lic { padding: 12px 0; border-bottom: 1px solid #141414; }
+  .adm-lic.off { opacity: .55; }
+  .adm-lic-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+  .adm-lic .lic-code .code { font-size: 14px; }
+  .adm-meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .adm-holders { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 13px; }
+  .adm-acts { display: flex; gap: 16px; margin-top: 8px; }
+  .adm-acts .link { font-size: 12px; }
+  @media (max-width: 760px) { .adm-go { padding-left: 0; flex-wrap: wrap; } .adm-row { grid-template-columns: 1fr; gap: 4px; padding: 6px 0; } }
+
   /* =========================================================
      HELP: T1CK panel, FAQ and guided tour
      ========================================================= */
@@ -1134,7 +1223,7 @@
           <div><span class="uname" id="me-user"></span> <span class="tag" id="me-admin" hidden>admin</span></div>
           <p class="me-email" id="me-email"></p>
           <div class="swatches" id="me-swatches" role="radiogroup" aria-label="Username colour"></div>
-          <div><button class="link" id="logout" type="button">log out</button></div>
+          <div class="me-links"><button class="link" id="me-licadmin" type="button" hidden>licence admin</button><button class="link" id="logout" type="button">log out</button></div>
         </div>
 
         <aside class="side" id="side" aria-label="Channels">
@@ -1217,6 +1306,8 @@
             </div>
           </div>
 
+          <div class="pane" id="admin-pane" hidden><div class="scroll"><div class="settings lic-admin" id="lic-admin"></div></div></div>
+
           <div class="pane" id="settings-pane" hidden><div class="scroll"><div class="settings" id="settings"></div></div></div>
 
           <div class="pane" id="hint-pane" hidden></div>
@@ -1262,7 +1353,11 @@
     <div id="lic-info"></div>
     <div class="set-row" id="lic-input-row"><input class="line-input" id="lic-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="paste a licence code, then enter" aria-label="Licence code"></div>
     <p class="set-hint" id="lic-note"></p>
+    <button class="link lic-admin-link" id="lic-admin-link" type="button" hidden>manage licences</button>
   </div>
+
+  <!-- ===== Profile card (click a name or avatar) ===== -->
+  <div class="pcard" id="pcard" role="dialog" aria-label="Profile" hidden></div>
 
   <!-- ===== Licence: asked once after logging in ===== -->
   <div class="lic-modal" id="lic-modal" hidden>
@@ -1417,6 +1512,10 @@
       { q: "What's a licence?", a: "A code that switches on your Arcero plan. After you log in, T1CK asks for it, or you can add it any time from the licence tab at the top right." },
       { q: "How do I check my licence?", a: "Click the licence tab next to the ? at the top right. It shows the type, whether it's active and how long is left." },
       { q: "Do I need a licence to use Comms?", a: "No. You can skip it with not now and add one later from the licence tab." },
+      { q: "Are my half-written messages saved?", a: "Yes. If you switch chats mid-message, it stays as a draft in that chat, marked draft in the sidebar, until you send or clear it." },
+      { q: "How do I see someone's profile?", a: "Click their name or avatar. You'll see their colour, when they joined and satellites you share, with buttons to message or mention them." },
+      { q: "What happens when I paste a link?", a: "It becomes clickable and a small preview shows the page's title, description and picture." },
+      { q: "How do I make licences? (admins)", a: "Open the licence tab and press manage licences, or click your initial and choose licence admin. Pick a type, how long it lasts and how many people, then create it. You get a card image to copy or download and send." },
       { q: "It says demo. What does that mean?", a: "The page couldn't reach the Arcero Comms server, so it's running a pretend version that lives only in your browser." },
     ],
   };
@@ -1602,7 +1701,8 @@
     // Data: Supabase, or a pretend version in localStorage
     // =========================================================
     const q = async (p) => { const { data, error } = await p; if (error) throw error; return data; };
-    const PCOLS = "id, username, colour, is_admin";
+    const PCOLS = "id, username, colour, is_admin, created_at";
+    const KEY_SVG = '<svg viewBox="0 0 1024 1280"><rect class="cap" width="1024" height="803" fill="currentColor"/><rect y="1024" width="1024" height="256" fill="currentColor"/></svg>';
 
     const MT = (kind) => (kind === "dm" ? "comms_dms" : "comms_channel_messages");
     const Live = {
@@ -1612,6 +1712,14 @@
       async peopleByNames(names) { return q(sb.from("comms_profiles").select(PCOLS).in("username", names)); },
       async myLicense() { return q(sb.from("comms_user_licenses").select("code, type, label, activated_at, expires_at").eq("user_id", state.me.id).maybeSingle()); },
       async redeemLicense(code) { return q(sb.rpc("comms_redeem_license", { code })); },
+      async adminLicenses() { return q(sb.rpc("comms_admin_list_licenses")); },
+      async adminCreateLicense(o) { return q(sb.rpc("comms_admin_create_license", { p_type: o.type, p_label: o.label, p_days: o.days, p_uses: o.uses, p_note: o.note })); },
+      async adminSetLicense(id, active) { return q(sb.rpc("comms_admin_set_license_active", { p_id: id, p_active: active })); },
+      async linkPreview(url) {
+        const { data, error } = await sb.functions.invoke("comms-link-preview", { body: { url } });
+        if (error) throw error;
+        return typeof data === "string" ? JSON.parse(data) : data;
+      },
       async byName(name) { return q(sb.from("comms_profiles").select(PCOLS).eq("username", name).maybeSingle()); },
       async setColour(hex) { await q(sb.from("comms_profiles").update({ colour: hex }).eq("id", state.me.id)); },
       // Direct
@@ -1713,7 +1821,7 @@
       }
       const read = () => { try { return JSON.parse(localStorage.getItem(K)) || seed(); } catch (e) { return seed(); } };
       const write = (d) => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { throw new Error("demo storage is full"); } };
-      const pick = (u) => u && { id: u.id, username: u.username, colour: u.colour, is_admin: !!u.is_admin };
+      const pick = (u) => u && { id: u.id, username: u.username, colour: u.colour, is_admin: !!u.is_admin, created_at: u.created_at };
       const mine = () => state.me.id;
       const dup = () => { const e = new Error("duplicate key value"); e.code = "23505"; return e; };
       return {
@@ -1743,11 +1851,29 @@
         async myLicense() { return (read().licenses || {})[mine()] || null; },
         async redeemLicense(code) {
           await wait(350);
-          if (String(code).replace(/\s/g, "").toUpperCase() !== "0000-TUNG-0000-SAHUR") throw new Error("that licence code isn't valid");
-          const d = read(); d.licenses = d.licenses || {};
-          const l = { code: String(code).trim().replace(/\s/g, ""), type: "admin", label: "Admin", activated_at: now(), expires_at: null };
+          const clean = String(code).trim().replace(/\s/g, ""), up = clean.toUpperCase();
+          const d = read(); d.licenses = d.licenses || {}; d.licList = d.licList || [];
+          let src = up === "0000-TUNG-0000-SAHUR" ? { type: "admin", label: "Admin", duration_days: null, active: true } : d.licList.find((x) => x.code === up);
+          if (!src) throw new Error("that licence code isn't valid");
+          if (!src.active) throw new Error("that licence has been switched off");
+          if (src.max_uses && src.uses >= src.max_uses && !(src.holders || []).some((h) => h.id === mine())) throw new Error("that licence has already been used");
+          if (src.id) { src.uses = (src.uses || 0) + 1; src.holders = (src.holders || []).concat([{ id: mine(), username: d.users[mine()].username, colour: d.users[mine()].colour, activated_at: now() }]); }
+          const l = { code: clean, type: src.type, label: src.label, activated_at: now(), expires_at: src.duration_days ? new Date(Date.now() + src.duration_days * 86400000).toISOString() : null };
           d.licenses[mine()] = l; write(d); return l;
         },
+        async adminLicenses() { const d = read(); return (d.licList || []).slice(); },
+        async adminCreateLicense(o) {
+          const d = read(); d.licList = d.licList || [];
+          const hex = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+          const l = { id: d.seq++, code: hex.match(/.{4}/g).join("-"), type: o.type, label: o.label, duration_days: o.days, max_uses: o.uses, uses: 0, note: o.note, active: true, created_at: now(), holders: [] };
+          d.licList.unshift(l); write(d); return Object.assign({}, l);
+        },
+        async adminSetLicense(id, active) {
+          const d = read(); const l = (d.licList || []).find((x) => x.id === id); l.active = active;
+          if (!active) Object.values(d.licenses || {}).forEach((u) => { if (u.code && u.code.toUpperCase() === l.code) u.expires_at = now(); });
+          write(d); return Object.assign({}, l);
+        },
+        async linkPreview(url) { await wait(150); const u = new URL(url); return { url, site: u.hostname.replace(/^www\./, ""), kind: "link", title: u.hostname.replace(/^www\./, "") + u.pathname.replace(/\/$/, ""), description: "link previews load for real once the page is linked to supabase.", image: "" }; },
         async byName(name) { return pick(Object.values(read().users).find((u) => u.username === name)); },
         async setColour(hex) { const d = read(); d.users[mine()].colour = hex; write(d); },
         async dmIndex() { return read().dms.filter((m) => m.sender === mine() || m.recipient === mine()).reverse(); },
@@ -2010,6 +2136,7 @@
       }
       state.user = user; state.me = me;
       people.set(me.id, me);
+      loadDrafts();
       log("signed in as " + me.username + ".", "ok");
 
       el.authView.hidden = true;
@@ -2018,6 +2145,8 @@
       document.body.classList.add("in-app");
       paintMe();
       $("#me-admin").hidden = !me.is_admin;
+      $("#me-licadmin").hidden = !me.is_admin;
+      $("#lic-admin-link").hidden = !me.is_admin;
       $("#me-email").textContent = user.email || "";
       swatches($("#me-swatches"), () => state.me.colour, saveColour);
 
@@ -2102,7 +2231,7 @@
 
     // ---------- Layout: rail, panel, main ----------
     const PANELS = { direct: "#panel-direct", sat: "#panel-sat", new: "#panel-new" };
-    const PANES = ["#chat-pane", "#settings-pane", "#hint-pane"];
+    const PANES = ["#chat-pane", "#settings-pane", "#admin-pane", "#hint-pane"];
     function showSpace(space) {
       view.space = space;
       Object.entries(PANELS).forEach(([k, sel]) => ($(sel).hidden = k !== space));
@@ -2163,6 +2292,7 @@
         const s = satOfChan(t.id), c = s && s.channels.get(t.id);
         if (s && c) path = s.name.toLowerCase() + " / #" + c.name + " · " + s.members.size + (s.members.size === 1 ? " member" : " members");
       } else if (t && t.kind === "settings") { const s = view.sats.get(t.sat); if (s) path = s.name.toLowerCase() + " / settings"; }
+      else if (t && t.kind === "licadmin") path = "licences";
       else if (view.space === "new") path = "new satellite";
       $("#foot-path").textContent = state.me.username + "@comms ~ " + path;
       $("#foot-right").textContent = (demo ? "demo" : "linked") + " · " + clock(new Date());
@@ -2246,6 +2376,7 @@
         const b = make("button", "chan");
         b.type = "button";
         b.append(make("span", "pre", "@"), nameTag(id));
+        if (drafts.has("dm:" + id) && !(view.target && view.target.kind === "dm" && view.target.id === id)) b.append(draftTag());
         if (view.unreadDm.has(id)) b.append(make("span", "dot"));
         if (view.target && view.target.kind === "dm" && view.target.id === id) b.setAttribute("aria-current", "true");
         b.addEventListener("click", () => openChat({ kind: "dm", id }));
@@ -2336,6 +2467,7 @@
         const li = make("li");
         const b = make("button", "chan"); b.type = "button";
         b.append(make("span", "pre", "#"), make("span", "nm", c.name));
+        if (drafts.has("chan:" + c.id) && !(view.target && view.target.kind === "chan" && view.target.id === c.id)) b.append(draftTag());
         if (c.topic) b.title = c.topic;
         if (view.mentionChan.has(c.id)) b.append(make("span", "dot at", "@"));
         else if (view.unreadChan.has(c.id)) b.append(make("span", "dot"));
@@ -2649,6 +2781,405 @@
       }
     }
 
+    // =========================================================
+    // Drafts: half-typed messages stay with each chat
+    // =========================================================
+    const drafts = new Map();
+    const draftKey = (t) => (t && (t.kind === "dm" || t.kind === "chan") ? t.kind + ":" + t.id : null);
+    const draftStore = () => "arcero.comms.drafts." + (state.me ? state.me.id : "");
+    function loadDrafts() {
+      drafts.clear();
+      try { Object.entries(JSON.parse(localStorage.getItem(draftStore())) || {}).forEach(([k, v]) => drafts.set(k, v)); } catch (e) {}
+    }
+    let draftTimer = 0;
+    function noteDraft() {
+      const k = draftKey(view.target); if (!k) return;
+      const had = drafts.has(k);
+      if (say.value.trim()) drafts.set(k, say.value); else drafts.delete(k);
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => { try { localStorage.setItem(draftStore(), JSON.stringify(Object.fromEntries(drafts))); } catch (e) {} }, 300);
+      if (had !== drafts.has(k)) { renderPartners(); renderSatPanel(); }
+    }
+    const draftTag = () => make("span", "draft-tag", "draft");
+
+    // =========================================================
+    // Profile cards: click a name or avatar
+    // =========================================================
+    const pcard = $("#pcard");
+    function closeProfile() { pcard.hidden = true; }
+    function openProfile(uid, anchor) {
+      const p = people.get(uid); if (!p) return;
+      const mine = uid === state.me.id;
+      pcard.textContent = "";
+      const top = make("div", "pc-top");
+      const big = avatarEl(uid, "lg");
+      const who = make("div", "pc-who");
+      const nm = make("div", "pc-name"); nm.append(nameTag(uid, true));
+      who.append(nm);
+      if (p.created_at) who.append(make("div", "pc-meta", "joined " + longDate(p.created_at)));
+      top.append(big, who);
+      pcard.append(top);
+
+      const common = [...view.sats.values()].filter((s) => s.members.has(uid) && s.members.has(state.me.id));
+      if (common.length) {
+        pcard.append(make("div", "pc-label", mine ? "your satellites" : "satellites in common"));
+        const list = make("div", "pc-sats");
+        common.forEach((s) => {
+          const b = make("button", "pc-sat", s.name); b.type = "button";
+          b.style.setProperty("--sc", s.colour || "#FFFFFF");
+          const role = s.members.get(uid); if (role !== "member") b.append(make("span", "tag", role));
+          b.addEventListener("click", () => { closeProfile(); openSat(s.id); });
+          list.append(b);
+        });
+        pcard.append(list);
+      }
+
+      const acts = make("div", "pc-acts");
+      if (mine) {
+        const c = make("button", "btn", "change colour"); c.type = "button";
+        c.addEventListener("click", () => { closeProfile(); toggleMe(true); });
+        acts.append(c);
+      } else {
+        const m = make("button", "btn btn-primary", "message"); m.type = "button";
+        m.addEventListener("click", () => {
+          closeProfile();
+          if (!view.partners.has(uid)) view.partners.set(uid, new Date().toISOString());
+          openChat({ kind: "dm", id: uid });
+        });
+        acts.append(m);
+        const t = view.target;
+        if (t && (t.kind === "chan" || t.kind === "dm")) {
+          const at = make("button", "btn", "@ mention"); at.type = "button";
+          at.addEventListener("click", () => {
+            closeProfile();
+            const v = say.value;
+            say.value = v + (v && !/\s$/.test(v) ? " " : "") + "@" + p.username + " ";
+            syncCur(); say.focus();
+          });
+          acts.append(at);
+        }
+      }
+      pcard.append(acts);
+
+      pcard.hidden = false;
+      const r = anchor.getBoundingClientRect(), w = pcard.offsetWidth, h = pcard.offsetHeight;
+      let left = Math.min(innerWidth - w - 12, Math.max(12, r.left));
+      let top2 = r.bottom + 8;
+      if (top2 + h > innerHeight - 12) top2 = Math.max(12, r.top - h - 8);
+      pcard.style.left = Math.round(left) + "px";
+      pcard.style.top = Math.round(top2) + "px";
+    }
+    el.appView.addEventListener("click", (e) => {
+      const t = e.target.closest(".av[data-uid], .uname[data-uid], .mention[data-uid]");
+      if (!t || t.closest(".chan, .mention-pop, #me-btn, .rail, #pcard, .msg-quote")) return;
+      e.preventDefault();
+      openProfile(t.dataset.uid, t);
+    });
+    document.addEventListener("pointerdown", (e) => { if (!pcard.hidden && !e.target.closest("#pcard, .av[data-uid], .uname[data-uid], .mention[data-uid]")) closeProfile(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pcard.hidden) closeProfile(); });
+
+    // =========================================================
+    // Link previews
+    // =========================================================
+    const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,:;!?)\]}]/gi;
+    const previews = new Map();
+    const PREVIEW_STORE = "arcero.comms.previews";
+    let previewCache = {};
+    try { previewCache = JSON.parse(localStorage.getItem(PREVIEW_STORE)) || {}; } catch (e) {}
+    function getPreview(url) {
+      if (previews.has(url)) return previews.get(url);
+      const hit = previewCache[url];
+      const p = hit && Date.now() - hit.at < 7 * 86400000 ? Promise.resolve(hit.data) : DB.linkPreview(url).then((data) => {
+        previewCache[url] = { at: Date.now(), data };
+        const keys = Object.keys(previewCache);
+        if (keys.length > 150) keys.sort((a, b) => previewCache[a].at - previewCache[b].at).slice(0, keys.length - 150).forEach((k) => delete previewCache[k]);
+        try { localStorage.setItem(PREVIEW_STORE, JSON.stringify(previewCache)); } catch (e) {}
+        return data;
+      });
+      previews.set(url, p);
+      return p;
+    }
+    function previewEl(url) {
+      const slot = make("div", "lc-slot");
+      getPreview(url).then((d) => {
+        if (!d || d.error || !(d.title || d.image)) return;
+        const gap = msgsScroll.scrollHeight - msgsScroll.scrollTop - msgsScroll.clientHeight;
+        const a = make("a", "link-card");
+        a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        const text = make("span", "lc-text");
+        text.append(make("span", "lc-site", (d.kind === "pdf" ? "PDF · " : "") + (d.site || "")));
+        if (d.title) text.append(make("span", "lc-title", d.title));
+        if (d.description) text.append(make("span", "lc-desc", d.description));
+        a.append(text);
+        if (d.image && /^https:/.test(d.image)) {
+          const img = make("img", "lc-img"); img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+          img.src = d.image; img.addEventListener("error", () => img.remove());
+          a.append(img);
+        } else if (d.kind === "pdf") {
+          a.append(icon("file"));
+        }
+        slot.append(a);
+        if (gap < 80) msgsScroll.scrollTop = msgsScroll.scrollHeight;
+      }).catch(() => {});
+      return slot;
+    }
+
+    // =========================================================
+    // Licence admin (Arcero admins only)
+    // =========================================================
+    const TYPES = [["trial", "Trial"], ["pro", "Pro"], ["team", "Team"], ["admin", "Admin"]];
+    const LASTS = [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "1 year"], [null, "forever"]];
+    const PEOPLE = [[1, "1 person"], [5, "5"], [10, "10"], [null, "unlimited"]];
+    const lastsText = (d) => (d == null ? "Forever" : d === 365 ? "1 year" : d === 1 ? "1 day" : d + " days");
+    const peopleText = (n) => (n == null ? "Unlimited people" : n === 1 ? "1 person" : n + " people");
+    const admin = { form: { type: "pro", days: 30, uses: 1, note: "" }, list: [], made: null };
+
+    function openLicAdmin() {
+      if (!state.me || !state.me.is_admin) return;
+      view.target = { kind: "licadmin" };
+      closeLicPop(); toggleMe(false);
+      showMain(true);
+      showPane("#admin-pane");
+      setHead("", document.createTextNode("licences"), "make codes, see who's using them, switch them off");
+      renderPartners(); renderSatPanel(); renderRail();
+      renderLicAdmin();
+      loadAdminList();
+    }
+    async function loadAdminList() {
+      try { admin.list = await DB.adminLicenses(); } catch (e) { fail(e); admin.list = []; }
+      renderAdminList();
+    }
+
+    function chipRow(label, options, get, set, customMax) {
+      const row = make("div", "adm-row");
+      row.append(make("span", "adm-label", label));
+      const chips = make("div", "chips");
+      const known = options.some(([v]) => v === get());
+      options.forEach(([v, text]) => {
+        const b = make("button", "chip", text); b.type = "button";
+        b.setAttribute("aria-pressed", String(get() === v));
+        b.addEventListener("click", () => { set(v); renderLicAdmin(); });
+        chips.append(b);
+      });
+      if (customMax) {
+        const inp = make("input", "chip-input"); inp.type = "number"; inp.min = 1; inp.max = customMax;
+        inp.placeholder = "custom"; inp.setAttribute("aria-label", label + " (custom)");
+        if (!known && get() != null) { inp.value = get(); inp.classList.add("on"); }
+        inp.addEventListener("change", () => { const n = Math.round(Number(inp.value)); if (n >= 1 && n <= customMax) { set(n); renderLicAdmin(); } });
+        chips.append(inp);
+      }
+      row.append(chips);
+      return row;
+    }
+
+    function renderLicAdmin() {
+      const box = $("#lic-admin");
+      const keepList = box.querySelector(".adm-list");
+      box.textContent = "";
+      const f = admin.form;
+
+      const make1 = make("section", "set-sec");
+      make1.append(make("h3", null, "make a licence"));
+      make1.append(
+        chipRow("type", TYPES.map(([v, t]) => [v, t]), () => f.type, (v) => (f.type = v)),
+        chipRow("lasts", LASTS, () => f.days, (v) => (f.days = v), 3650),
+        chipRow("people", PEOPLE, () => f.uses, (v) => (f.uses = v), 1000)
+      );
+      const noteRow = make("div", "adm-row");
+      noteRow.append(make("span", "adm-label", "for"));
+      const note = make("input", "line-input"); note.type = "text"; note.maxLength = 120; note.placeholder = "who it's for (optional), like kingston college";
+      note.value = f.note; note.addEventListener("input", () => (f.note = note.value));
+      note.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); createLicence(); } });
+      noteRow.append(note);
+      const go = make("div", "adm-go");
+      const btn = make("button", "btn btn-primary run", ""); btn.type = "button"; btn.id = "adm-create";
+      btn.append(make("span", null, "create licence"));
+      const key = make("span", "key"); key.innerHTML = KEY_SVG; btn.append(key);
+      btn.addEventListener("click", createLicence);
+      const sum = make("span", "set-hint", TYPES.find((t) => t[0] === f.type)[1] + " · " + lastsText(f.days).toLowerCase() + " · " + peopleText(f.uses).toLowerCase());
+      go.append(btn, sum);
+      make1.append(noteRow, go);
+      box.append(make1);
+
+      if (admin.made) {
+        const res = make("section", "set-sec adm-made");
+        res.append(make("h3", null, "new licence"));
+        res.append(cardBlock(admin.made));
+        box.append(res);
+      }
+
+      const lst = keepList || make("section", "set-sec adm-list");
+      box.append(lst);
+      if (!keepList) renderAdminList();
+    }
+
+    function cardBlock(l) {
+      const wrap = make("div", "card-block");
+      const holder = make("div", "card-img");
+      holder.append(make("p", "set-hint", "drawing the card…"));
+      wrap.append(holder);
+      const acts = make("div", "card-acts");
+      const copyImg = make("button", "btn btn-primary", "copy image"); copyImg.type = "button";
+      const dl = make("button", "btn", "download"); dl.type = "button";
+      const copyCode = make("button", "btn", "copy code"); copyCode.type = "button";
+      acts.append(copyImg, dl, copyCode);
+      wrap.append(acts);
+      licenceCard(l).then((c) => {
+        holder.textContent = "";
+        c.className = "card-canvas"; c.setAttribute("role", "img");
+        c.setAttribute("aria-label", "Licence card: " + l.label + ", " + lastsText(l.duration_days) + ", code " + l.code);
+        holder.append(c);
+        copyImg.addEventListener("click", () => c.toBlob(async (blob) => {
+          try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copyImg.textContent = "copied"; status("card copied. paste it into a message or email"); }
+          catch (e) { copyImg.textContent = "can't copy here, use download"; }
+          setTimeout(() => (copyImg.textContent = "copy image"), 2000);
+        }, "image/png"));
+        dl.addEventListener("click", () => {
+          const a = make("a"); a.href = c.toDataURL("image/png"); a.download = "arcero-licence-" + l.code + ".png";
+          document.body.append(a); a.click(); a.remove();
+        });
+      });
+      copyCode.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(l.code); copyCode.textContent = "copied"; } catch (e) { copyCode.textContent = "select it to copy"; }
+        setTimeout(() => (copyCode.textContent = "copy code"), 1500);
+      });
+      return wrap;
+    }
+
+    async function createLicence() {
+      const btn = $("#adm-create"); if (!btn || btn.classList.contains("busy")) return;
+      pressKey(btn.querySelector(".key"));
+      btn.classList.add("busy");
+      const f = admin.form, label = TYPES.find((t) => t[0] === f.type)[1];
+      try {
+        const l = await DB.adminCreateLicense({ type: f.type, label, days: f.days, uses: f.uses, note: f.note.trim() });
+        admin.made = l; f.note = "";
+        admin.list.unshift(l);
+        status(label + " licence made");
+        renderLicAdmin(); renderAdminList();
+        const made = $("#lic-admin .adm-made"); if (made) made.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+      } catch (e) { fail(e); btn.classList.remove("busy"); }
+    }
+
+    function renderAdminList() {
+      const lst = $("#lic-admin .adm-list"); if (!lst) return;
+      lst.textContent = "";
+      lst.append(make("h3", null, "all licences" + (admin.list.length ? " (" + admin.list.length + ")" : "")));
+      if (!admin.list.length) { lst.append(make("p", "set-hint", "no licences yet.")); return; }
+      admin.list.forEach((l) => {
+        const row = make("div", "adm-lic" + (l.active ? "" : " off"));
+        const top = make("div", "adm-lic-top");
+        top.append(make("span", "lic-type", l.label));
+        if (l.code) {
+          const code = make("span", "lic-code");
+          const c = make("span", "code", l.code);
+          const v = make("button", "link", "view"); v.type = "button";
+          v.addEventListener("click", () => { const on = code.classList.toggle("shown"); v.textContent = on ? "hide" : "view"; });
+          c.addEventListener("click", () => v.click());
+          code.append(c, v);
+          top.append(code);
+        }
+        top.append(make("span", "lic-state" + (l.active ? "" : " off"), l.active ? "on" : "switched off"));
+        row.append(top);
+        const meta = make("div", "adm-meta");
+        meta.textContent = lastsText(l.duration_days) + " · " + (l.max_uses == null ? l.uses + " used, no limit" : l.uses + " of " + l.max_uses + " used") + " · made " + longDate(l.created_at) + (l.note ? " · for " + l.note : "");
+        row.append(meta);
+        if (l.holders && l.holders.length) {
+          const h = make("div", "adm-holders");
+          l.holders.forEach((x) => { const s = make("span", "uname", x.username); s.style.setProperty("--uc", x.colour); h.append(s); });
+          row.append(h);
+        }
+        const acts = make("div", "adm-acts");
+        const card = make("button", "link", "show card"); card.type = "button";
+        card.addEventListener("click", () => { admin.made = l; renderLicAdmin(); const m = $("#lic-admin .adm-made"); if (m) m.scrollIntoView({ block: "nearest" }); });
+        if (l.code) acts.append(card);
+        acts.append(confirmLink(l.active ? "switch off" : "switch on", l.active ? "ends it for everyone using it. sure?" : "sure?", async () => {
+          const r = await DB.adminSetLicense(l.id, !l.active);
+          Object.assign(l, r); renderAdminList();
+          status(l.label + " licence switched " + (l.active ? "on" : "off"));
+          if (lic.cur && !l.active) loadLicense();
+        }));
+        row.append(acts);
+        lst.append(row);
+      });
+    }
+
+    // The shareable card image (1200 × 675)
+    async function licenceCard(l) {
+      try { await Promise.all([document.fonts.load("600 52px Inter"), document.fonts.load("400 22px Inter"), document.fonts.load("500 22px Inter")]); } catch (e) {}
+      const W = 1200, H = 675, F = "Inter, ui-sans-serif, system-ui, sans-serif";
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const g = c.getContext("2d");
+      const FG = "#F5F5F5", MUTED = "#8E8E8E", LINE = "#2A2A2A";
+      const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      const spaced = (px) => { try { g.letterSpacing = px; } catch (e) {} };
+
+      g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+      g.strokeStyle = LINE; g.lineWidth = 2; rr(20, 20, W - 40, H - 40, 28); g.stroke();
+
+      // Arcero mark + wordmark
+      const mh = 38, mw = mh * 1024 / 1280;
+      g.fillStyle = FG;
+      g.fillRect(72, 66, mw, mh * 803 / 1280);
+      g.fillRect(72, 66 + mh * 1024 / 1280, mw, mh * 256 / 1280);
+      g.font = "600 40px " + F; spaced("-1px"); g.textBaseline = "alphabetic";
+      g.fillText("Arcero", 72 + mw + 14, 66 + mh - 3);
+      g.font = "600 16px " + F; spaced("4px"); g.fillStyle = MUTED; g.textAlign = "right";
+      g.fillText("COMMS LICENCE", W - 72, 96); g.textAlign = "left";
+      g.fillStyle = FG; g.fillRect(48, 138, W - 96, 3);
+
+      // Tick + headline
+      g.fillStyle = FG; rr(72, 182, 74, 74, 14); g.fill();
+      g.strokeStyle = "#000"; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(92, 220); g.lineTo(104, 233); g.lineTo(127, 205); g.stroke();
+      g.fillStyle = FG; g.font = "600 50px " + F; spaced("-1.5px");
+      g.fillText("Here's your licence", 172, 222);
+      g.fillStyle = MUTED; g.font = "400 26px " + F; spaced("0px");
+      g.fillText("to use Arcero Comms.", 172, 258);
+
+      // Details
+      const cols = [["TYPE", null], ["LASTS", lastsText(l.duration_days)], ["FOR", peopleText(l.max_uses)]];
+      cols.forEach(([k, v], i) => {
+        const x = 72 + i * 250;
+        g.fillStyle = MUTED; g.font = "600 14px " + F; spaced("3px"); g.fillText(k, x, 322);
+        spaced("0px");
+        if (k === "TYPE") {
+          g.font = "700 20px " + F; spaced("3px");
+          const t = l.label.toUpperCase(), tw = g.measureText(t).width;
+          g.strokeStyle = FG; g.lineWidth = 2; rr(x, 338, tw + 26, 40, 8); g.stroke();
+          g.fillStyle = FG; g.fillText(t, x + 13, 365); spaced("0px");
+        } else {
+          g.fillStyle = FG; g.font = "600 28px " + F; g.fillText(v, x, 368);
+        }
+      });
+
+      // Code
+      g.fillStyle = MUTED; g.font = "600 14px " + F; spaced("3px"); g.fillText("CODE", 72, 428); spaced("0px");
+      g.setLineDash([8, 6]); g.strokeStyle = "#5A5A5A"; g.lineWidth = 2; rr(72, 444, 720, 92, 14); g.stroke(); g.setLineDash([]);
+      g.fillStyle = FG; g.font = "600 44px " + F; spaced("6px");
+      g.fillText(l.code || "", 100, 506); spaced("0px");
+
+      // How to use
+      g.fillStyle = MUTED; g.font = "400 19px " + F;
+      g.fillText("Log in to Arcero Comms, click the licence tab at the top right,", 72, 584);
+      g.fillText("and paste this code." + (l.note ? "  For: " + l.note : ""), 72, 610);
+
+      // T1CK with a tick, same pixels as the site
+      const S = (window.ArceroHelp && ArceroHelp.sprite) || null;
+      if (S) {
+        const px = 11, rows = S.BODY.concat(S.LEGS), art = S.ART.CHECK;
+        const bx = W - 72 - 14 * px, by = H - 64 - rows.length * px;
+        g.fillStyle = FG;
+        rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "X") g.fillRect(bx + x * px, by + y * px, px, px); }));
+        art.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === "X") g.fillRect(bx + (x + 2) * px, by + (y - art.length - 2) * px, px, px); }));
+      }
+      return c;
+    }
+
+
+    $("#me-licadmin").addEventListener("click", openLicAdmin);
+    $("#lic-admin-link").addEventListener("click", openLicAdmin);
+
     // ---------- Licence ----------
     const lic = { cur: null, mascot: null };
     const LATER = "arcero.comms.licence-later";
@@ -2828,6 +3359,18 @@
     function bodyEl(text) {
       const span = make("span", "msg-body");
       let last = 0;
+      for (const m of text.matchAll(URL_RE)) {
+        addMentions(span, text.slice(last, m.index));
+        const a = make("a", "msg-link", m[0]);
+        a.href = m[0]; a.target = "_blank"; a.rel = "noopener noreferrer";
+        span.append(a);
+        last = m.index + m[0].length;
+      }
+      addMentions(span, text.slice(last));
+      return span;
+    }
+    function addMentions(span, text) {
+      let last = 0;
       for (const mt of text.matchAll(MENTION)) {
         const p = personByName(mt[2].toLowerCase());
         if (!p) continue;
@@ -2840,7 +3383,6 @@
         last = start + 1 + mt[2].length;
       }
       span.append(document.createTextNode(text.slice(last)));
-      return span;
     }
 
     function satOfChan(id) { for (const s of view.sats.values()) if (s.channels.has(id)) return s; return null; }
@@ -2868,6 +3410,7 @@
       }
       renderRail();
       clearReply(); setPending(null);
+      say.value = drafts.get(draftKey(target)) || ""; syncCur();
       msgs.textContent = ""; chat.data.clear(); chat.els.clear(); view.lastDay = ""; view.lastMsg = null;
       $("#pins-list").hidden = true; $("#pins-btn").setAttribute("aria-expanded", "false");
       renderPins();
@@ -2922,6 +3465,8 @@
       if (m.pinned_at) { const p = icon("pin"); p.classList.add("msg-pin"); p.title = "pinned"; line.append(p); }
       main.append(line);
       if (m.file_path) main.append(fileEl(m));
+      const firstUrl = m.body && m.body.match(URL_RE);
+      if (firstUrl) main.append(previewEl(firstUrl[0]));
       const acts = make("div", "msg-acts");
       acts.append(actBtn("reply", "reply", () => startReply(m.id)), actBtn("pin", m.pinned_at ? "unpin" : "pin", () => togglePin(m.id)));
       const mine = who(m) === state.me.id;
@@ -2940,7 +3485,7 @@
       }
       row.append(gutter, main, acts);
       row.addEventListener("click", (e) => {
-        if (e.target.closest("button, a, img")) return;
+        if (e.target.closest("button, a, img, [data-uid]")) return;
         document.querySelectorAll(".msg.focus").forEach((x) => x !== row && x.classList.remove("focus"));
         row.classList.toggle("focus");
       });
@@ -3185,7 +3730,7 @@
     sendBtn.addEventListener("click", sendMsg);
 
     // Block cursor while the message box is empty
-    function syncCur() { $("#say-field").classList.toggle("has-text", say.value.length > 0); }
+    function syncCur() { $("#say-field").classList.toggle("has-text", say.value.length > 0); noteDraft(); }
     say.addEventListener("input", syncCur);
 
     // Typing @ suggests people in this chat
@@ -3277,7 +3822,7 @@
 
     function boot() {
       setMode(state.recovering ? "recovery" : "create");
-      log("arcero comms 0.8", "dim");
+      log("arcero comms 0.9", "dim");
       if (demo) {
         linkStatus(false, "demo");
         if (linked && !window.supabase) log("couldn't reach supabase. running as a demo, nothing leaves this browser.", "err");
@@ -3693,7 +4238,7 @@
     renderChapters();
     renderFaq();
 
-    window.ArceroHelp = { mascot: (canvas, scale) => t1ck(canvas, scale), open: openHelp, close: closeHelp, startTour: (name) => startTour(name ? HELP.tours.filter((t) => t.name === name) : HELP.tours) };
+    window.ArceroHelp = { sprite: { BODY, LEGS, ART }, mascot: (canvas, scale) => t1ck(canvas, scale), open: openHelp, close: closeHelp, startTour: (name) => startTour(name ? HELP.tours.filter((t) => t.name === name) : HELP.tours) };
   })();
 </script>
 </body>
